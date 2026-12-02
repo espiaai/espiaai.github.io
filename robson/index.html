@@ -122,6 +122,21 @@ nav button.on::after{content:"";width:18px;height:3px;border-radius:2px;backgrou
 .giro{width:26px;height:26px;border:3px solid rgba(239,236,217,.25);border-top-color:var(--mostarda);border-radius:50%;animation:g 1s linear infinite}
 @keyframes g{to{transform:rotate(360deg)}}
 .kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* aviso de instalação */
+.instala{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--sab));width:calc(100% - 24px);max-width:496px;z-index:15;
+  background:var(--azul);color:var(--creme);border-radius:18px;padding:14px 16px 16px;box-shadow:0 12px 40px rgba(0,0,0,.3);display:none}
+.instala.on{display:block;animation:sobe .35s ease}
+@keyframes sobe{from{transform:translate(-50%,30px);opacity:0}}
+.instala .lin{display:flex;gap:12px;align-items:center}
+.instala img{width:46px;height:46px;border-radius:11px;flex:none}
+.instala b{display:block;color:#fff;font-size:15px}
+.instala .p{font-size:13px;opacity:.85;margin-top:2px;line-height:1.4}
+.instala .p svg{width:17px;height:17px;vertical-align:-3px;stroke:var(--mostarda);fill:none;stroke-width:2}
+.instala .bts{display:flex;gap:8px;margin-top:12px}
+.instala button{flex:1;border:0;border-radius:99px;padding:10px;font:700 14px Inter,sans-serif;cursor:pointer}
+.instala .sim{background:var(--mostarda);color:var(--azul)}
+.instala .nao{background:rgba(239,236,217,.12);color:var(--creme)}
+.instala .seta{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);width:0;height:0;border:11px solid transparent;border-bottom:0;border-top-color:var(--azul)}
 .sair{background:none;border:1px solid var(--linha);color:var(--tinta-2);border-radius:99px;padding:7px 14px;font:600 12px Inter,sans-serif;cursor:pointer;margin-top:4px}
 </style>
 <style>:root{--azul:#103D66;--azul-2:#2a5f93;--mostarda:#E5AF56;--mostarda-esc:#a8792c;--creme:#EFECD9;--off:#FBF4E4;--fonte-tit:"Cormorant SC"}
@@ -261,7 +276,26 @@ function pedePin(msg){
   const ok = () => { if (i.value.length >= 4) { localStorage.setItem(CHAVE+':pin', i.value); capaC.innerHTML='<div class="giro"></div>'; busca(true); } };
   document.getElementById('pin-ok').onclick = ok; i.onkeydown = e => { if (e.key === 'Enter') ok(); };
 }
-function roda(){ capa.style.display='none'; const s=document.createElement('script'); s.textContent=document.getElementById('principal').textContent; document.body.appendChild(s); }
+// ---------- convite para instalar (iPhone: passo a passo; Android: botão) ----------
+let pedidoInstala = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedidoInstala = e; mostraInstala(); });
+function mostraInstala(){
+  const instalado = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const adiado = +localStorage.getItem('espiaai:instala-adiado') || 0;
+  if (instalado || Date.now() - adiado < 3*864e5 || !D || document.getElementById('instala')) return;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (!ios && !pedidoInstala) return;
+  const share = '<svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+  const d = document.createElement('div'); d.className = 'instala'; d.id = 'instala';
+  d.innerHTML = `<div class="lin"><img src="apple-touch-icon.png" alt=""><div><b>Instale o app no celular</b>
+    <div class="p">${ios ? `Toque em ${share} <b style="display:inline;font-size:13px">Compartilhar</b> aqui embaixo e depois em <b style="display:inline;font-size:13px">Adicionar à Tela de Início</b>.` : 'Fica com ícone na tela e abre em tela cheia, como um aplicativo.'}</div></div></div>
+    <div class="bts">${ios ? '' : '<button class="sim">Instalar</button>'}<button class="nao">${ios ? 'Entendi' : 'Agora não'}</button></div>${ios ? '<i class="seta"></i>' : ''}`;
+  document.body.appendChild(d); setTimeout(() => d.classList.add('on'), 600);
+  d.querySelector('.nao').onclick = () => { localStorage.setItem('espiaai:instala-adiado', Date.now()); d.remove(); };
+  const sim = d.querySelector('.sim');
+  if (sim) sim.onclick = async () => { pedidoInstala.prompt(); await pedidoInstala.userChoice; d.remove(); };
+}
+function roda(){ capa.style.display='none'; setTimeout(mostraInstala, 1500); const s=document.createElement('script'); s.textContent=document.getElementById('principal').textContent; document.body.appendChild(s); }
 async function busca(primeira){
   const pin = localStorage.getItem(CHAVE+':pin');
   if (CFG.pin && !pin) return pedePin();
