@@ -295,7 +295,9 @@ function mostraInstala(){
   const sim = d.querySelector('.sim');
   if (sim) sim.onclick = async () => { pedidoInstala.prompt(); await pedidoInstala.userChoice; d.remove(); };
 }
-function roda(){ capa.style.display='none'; setTimeout(mostraInstala, 1500); const s=document.createElement('script'); s.textContent=document.getElementById('principal').textContent; document.body.appendChild(s); }
+function roda(){
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', roda, {once:true}); return; }
+  capa.style.display='none'; setTimeout(mostraInstala, 1500); const s=document.createElement('script'); s.textContent=document.getElementById('principal').textContent; document.body.appendChild(s); }
 async function busca(primeira){
   const pin = localStorage.getItem(CHAVE+':pin');
   if (CFG.pin && !pin) return pedePin();
