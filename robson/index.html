@@ -67,6 +67,8 @@ main{padding:14px 14px 10px;display:grid;gap:12px}
 .sw.l{height:0;border-top:2px dashed var(--mostarda-esc);width:16px;border-radius:0}
 svg{display:block;width:100%;overflow:visible;touch-action:pan-y}
 svg text{font-family:Inter,sans-serif;font-size:10.5px;fill:var(--tinta-3)}
+svg text.val{font-size:9.5px;font-weight:600;fill:var(--tinta-2);paint-order:stroke;stroke:var(--card);stroke-width:3px;stroke-linejoin:round}
+svg text.val.dentro{fill:#fff;stroke:none}
 .lista{list-style:none;margin:0;padding:0}
 .lista li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--linha);font-size:14px;align-items:center}
 .lista li:last-child{border-bottom:0}
@@ -205,7 +207,7 @@ nav button.on::after{content:"";width:18px;height:3px;border-radius:2px;backgrou
         <div id="c-graf"></div>
       </section>
       <section class="card">
-        <h2 class="tit">CMV por classe</h2><div class="cap" id="cls-cap"></div>
+        <h2 class="tit" id="cls-tit">CMV por classe</h2><div class="cap" id="cls-cap"></div>
         <div class="leg"><span><i class="sw" style="background:var(--azul)"></i>Mês escolhido</span><span><i class="sw" style="background:var(--mostarda)"></i>Média dos 3 meses antes</span></div>
         <div id="c-cls"></div>
       </section>
@@ -326,6 +328,7 @@ const brl = v => (v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}
 const brl0 = v => (v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
 const n1 = v => v.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
 const pct = v => v==null||v==='' ? '–' : n1(+v)+'%';
+const curto = v => v>=1000 ? (v/1000).toLocaleString('pt-BR',{maximumFractionDigits:v>=1e5?0:1})+' mil' : String(Math.round(v));
 const compacto = v => v>=1000 ? (v/1000).toLocaleString('pt-BR',{maximumFractionDigits:v>=1e5?0:0})+' mil' : String(Math.round(v));
 const data = n => typeof n==='number' ? new Date(Date.UTC(1899,11,30)+Math.round(n*864e5)) : new Date(n);
 const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
@@ -350,7 +353,7 @@ function barra(x,y,w,h,r=4){r=Math.min(r,w/2,h);return `M${x},${y+h}V${y+r}Q${x}
 // gráfico de barras com linha de meta opcional e toque/hover por barra
 function grafBarras(alvo,itens,o={}){
   const box=$(alvo); box.innerHTML='';
-  const W=box.clientWidth||340,H=o.h||200,m={t:10,r:4,b:24,l:o.pct?30:40},iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const W=box.clientWidth||340,H=o.h||200,m={t:18,r:4,b:24,l:o.pct?30:40},iw=W-m.l-m.r,ih=H-m.t-m.b;
   const max=Math.max(...itens.map(i=>Math.max(i.v||0,i.meta||0)),o.min||0)*1.1||1;
   const passo=Math.pow(10,Math.floor(Math.log10(max/3)));const tick=[1,2,2.5,5,10].map(k=>k*passo).find(s=>max/s<=4.5);
   const s=el('svg',{viewBox:`0 0 ${W} ${H}`,height:H},box);
@@ -359,17 +362,26 @@ function grafBarras(alvo,itens,o={}){
     el('text',{x:m.l-6,y:y+4,'text-anchor':'end'},s).textContent=o.pct?Math.round(v)+'%':compacto(v);}
   const n=itens.length,slot=iw/n,bw=Math.max(3,Math.min(o.maxw||30,slot-Math.max(2,slot*.3)));
   const cada=Math.max(1,Math.ceil(n/(o.rotulos||Math.floor(iw/52))));
+  let emMil=false;
   itens.forEach((it,i)=>{
     const x=m.l+i*slot+(slot-bw)/2,h=(it.v||0)/max*ih,y=m.t+ih-h;
     const cor=it.cor||'var(--azul)', op=it.fraco?.4:1;
     const p=el('path',{d:barra(x,y,bw,Math.max(h,0)),fill:cor,opacity:op},s);
     if(it.sel) el('path',{d:barra(x-2,y-2,bw+4,Math.max(h,0)+2,5),fill:'none',stroke:'var(--mostarda)','stroke-width':2},s);
     if((n-1-i)%cada===0) el('text',{x:x+bw/2,y:H-7,'text-anchor':'middle'},s).textContent=it.rot;
+    if(o.valores!==false && it.v){ // rótulo de valor: em pé dentro da barra quando ela é fina
+      let txt=o.pct?n1(it.v)+'%':curto(it.v), larg=txt.length*5.6+4; const cx=x+bw/2;
+      if(slot<larg && !o.pct && it.v>=1000){ txt=txt.replace(' mil',''); larg=txt.length*5.6+4; emMil=true; }
+      if(slot>=larg){ el('text',{x:cx,y:y-5,'text-anchor':'middle',class:'val'},s).textContent=txt; }
+      else if(h>=larg+6){ el('text',{x:cx,y:y+5,transform:`rotate(-90 ${cx} ${y+5})`,'text-anchor':'end','dominant-baseline':'central',class:'val dentro'},s).textContent=txt; }
+      else { el('text',{x:cx,y:y-4,transform:`rotate(-90 ${cx} ${y-4})`,'text-anchor':'start','dominant-baseline':'central',class:'val'},s).textContent=txt; }
+    }
     const hit=el('rect',{x:m.l+i*slot,y:m.t,width:slot,height:ih,fill:'transparent',style:'cursor:pointer'},s);
     if(!toque){hit.addEventListener('mousemove',ev=>{p.setAttribute('opacity',op*.8);mostra(ev,it.tip)});
       hit.addEventListener('mouseleave',()=>{p.setAttribute('opacity',op);esconde()});}
     hit.addEventListener('click',()=>{esconde(); if(o.toque) o.toque(it,i); else abreFolha(`<div class="rot">${it.rotl||it.rot}</div><div class="big">${o.pct?pct(it.v):brl(it.v)}</div><div class="nota">${it.det||''}</div>`);});
   });
+  if(emMil) el('text',{x:W-m.r,y:9,'text-anchor':'end',class:'val'},s).textContent='valores nas barras em R$ mil';
   if(o.meta!==undefined){ let d='';
     itens.forEach((it,i)=>{const mv=typeof o.meta==='number'?o.meta:it.meta;if(mv==null)return;const y=m.t+ih-mv/max*ih,x0=m.l+i*slot;d+=(d?'L':'M')+x0+','+y+'L'+(x0+slot)+','+y;});
     el('path',{d,fill:'none',stroke:'var(--mostarda-esc)','stroke-width':2,'stroke-dasharray':'5 4'},s);}
@@ -381,7 +393,7 @@ const DIAS = tab('HIST_DIA').map(x=>({d:data(x['Data']),v:+x['Vendas']||0,meta:+
 const MESES = tab('HIST_MES').map(x=>({d:data(x['Mês']),fat:+x['Faturamento']||0,meta:+x['Meta']||0,parcial:+x['Parcial']===1,
   CMV:+x['CMV']||0,CMO:+x['CMO']||0,CF:+x['CF']||0,CV:+x['CV']||0,
   p:{CMV:x['CMV %'],CMO:x['CMO %'],CF:x['CF %'],CV:x['CV %']}}));
-const CLS = tab('HIST_CLASSES').map(x=>({k:chave(data(x['Mês'])),c:x['Classe'],v:+x['Valor']||0}));
+const CLS = tab('HIST_CLASSES').map(x=>({k:chave(data(x['Mês'])),c:x['Classe'],v:+x['Valor']||0,t:x['Tipo']||'CMV'}));
 const META_CMV = +R['Meta CMV %']||35;
 const atual = R['Atualizado em']!=null ? data(R['Atualizado em']) : null;
 const nomeMes = d => MESL[d.getUTCMonth()]+(d.getUTCFullYear()!==MESES[MESES.length-1].d.getUTCFullYear()?' '+d.getUTCFullYear():'');
@@ -472,17 +484,18 @@ function custos(){
     cor:tipoCusto==='CMV'&&v>META_CMV?'var(--alerta)':null,tip:`<b>${pct(v)}</b>${nomeMes(x.d)} · ${brl0(x[tipoCusto])}${x.parcial?' (parcial)':''}`};}),
     {h:200,pct:true,rotulos:7,meta:tipoCusto==='CMV'?META_CMV:undefined,toque:(it,i)=>{sel=i;tudo();}});
   // classes
-  const k=chave(m.d), ant=[k-1,k-2,k-3];
-  const nomes=[...new Set(CLS.filter(x=>x.k===k||ant.includes(x.k)).map(x=>x.c))];
-  const lin=nomes.map(c=>({c,a:CLS.filter(x=>x.k===k&&x.c===c).reduce((s,x)=>s+x.v,0),
-    b:CLS.filter(x=>ant.includes(x.k)&&x.c===c).reduce((s,x)=>s+x.v,0)/3})).filter(x=>x.a>=1||x.b>=1).sort((x,y)=>y.a-x.a);
+  const k=chave(m.d), ant=[k-1,k-2,k-3], CT=CLS.filter(x=>x.t===tipoCusto);
+  $('cls-tit').textContent=tipoCusto+' por classe';
+  const nomes=[...new Set(CT.filter(x=>x.k===k||ant.includes(x.k)).map(x=>x.c))];
+  const lin=nomes.map(c=>({c,a:CT.filter(x=>x.k===k&&x.c===c).reduce((s,x)=>s+x.v,0),
+    b:CT.filter(x=>ant.includes(x.k)&&x.c===c).reduce((s,x)=>s+x.v,0)/3})).filter(x=>x.a>=1||x.b>=1).sort((x,y)=>y.a-x.a);
   $('cls-cap').textContent=nomeMes(m.d)+(m.parcial?' (parcial)':'')+' · toque numa classe para ver a evolução';
   const mx=Math.max(...lin.map(l=>Math.max(l.a,l.b)),1);
   $('c-cls').innerHTML = lin.map(l=>`<div class="cls" data-c="${l.c}"><div class="t"><span>${l.c}</span><span>${brl0(l.a)}</span></div>
-    <div class="trilho"><i style="width:${l.a/mx*100}%"></i><em style="left:calc(${l.b/mx*100}% - 1.5px)"></em></div></div>`).join('')||'<div class="nota">Sem compras de CMV nesse mês.</div>';
+    <div class="trilho"><i style="width:${l.a/mx*100}%"></i><em style="left:calc(${l.b/mx*100}% - 1.5px)"></em></div></div>`).join('')||`<div class="nota">Sem gastos de ${tipoCusto} nesse mês.</div>`;
   $('c-cls').querySelectorAll('.cls').forEach(d=>d.onclick=()=>{
-    const c=d.dataset.c; abreFolha(`<div class="rot">CMV · ${c}</div><h2 class="tit" style="margin:4px 0 2px">Evolução mês a mês</h2><div class="cap">Compras da classe em cada mês</div><div id="folha-g"></div>`);
-    grafBarras('folha-g', MESES.map((x,i)=>{const v=CLS.filter(y=>y.k===chave(x.d)&&y.c===c).reduce((s,y)=>s+y.v,0);
+    const c=d.dataset.c; abreFolha(`<div class="rot">${tipoCusto} · ${c}</div><h2 class="tit" style="margin:4px 0 2px">Evolução mês a mês</h2><div class="cap">Gastos da classe em cada mês</div><div id="folha-g"></div>`);
+    grafBarras('folha-g', MESES.map((x,i)=>{const v=CT.filter(y=>y.k===chave(x.d)&&y.c===c).reduce((s,y)=>s+y.v,0);
       return {v,rot:MES[x.d.getUTCMonth()],sel:i===sel,fraco:x.parcial,tip:`<b>${brl(v)}</b>${nomeMes(x.d)}`};}),{h:190,rotulos:7,toque:()=>{}});
   });
   // tabela
@@ -497,20 +510,22 @@ function contas(){
   if(modoK==='contas'){
     const CT=tab('CONTAS_PROX'); let h=`<div class="tot"><span>Total dos próximos 7 dias</span><b>${brl(R['Contas dos próximos 7 dias'])}</b></div>`, ult='';
     CT.forEach(c=>{const d=data(c['Data']),k=dm(d); if(k!==ult){h+=(ult?'</ul>':'')+`<div class="dia">${SEML[d.getUTCDay()]} ${k}</div><ul class="lista">`;ult=k;}
-      h+=`<li><span class="n">${c['Conta']}${c['Obs']&&c['Obs']!=='-'?`<span class="tag">${c['Obs']}</span>`:''}</span><span class="v">${brl(c['Valor'])}</span></li>`;});
+      const sub=[c['Parcela']?'parcela '+c['Parcela']:'', c['Descrição']&&!String(c['Descrição']).includes(c['Parcela']||'§')?c['Descrição']:''].filter(Boolean).join(' · ');
+      h+=`<li><span class="n">${c['Conta']}${c['Parcela']?`<span class="tag parcial">${c['Parcela']}</span>`:''}${c['Obs']&&c['Obs']!=='-'?`<span class="tag">${c['Obs']}</span>`:''}${sub?`<small>${sub}</small>`:''}</span><span class="v">${brl(c['Valor'])}</span></li>`;});
     h+=(ult?'</ul>':'')+`<div class="nota" style="margin-top:14px">Fiado em aberto com fornecedores: <b>${brl(R['Fiado em aberto'])}</b></div>`;
     $('k-lista').innerHTML=h;
   } else {
     const DV=tab('DIVIDAS');
     $('k-lista').innerHTML=`<div class="tot"><span>Saldo total em aberto</span><b>${brl0(R['Dívidas em aberto'])}</b></div><ul class="lista">`+
-      DV.map((x,i)=>{const d=data(x['Próxima parcela']);return `<li class="click" data-i="${i}"><span class="n">${x['Dívida']}<small>próxima ${dm(d)} · ${brl(x['Valor da parcela'])}</small></span><span class="v">${brl0(x['Em aberto'])}<small>em aberto</small></span></li>`;}).join('')+'</ul>';
+      DV.map((x,i)=>{const d=data(x['Próxima parcela']);return `<li class="click" data-i="${i}"><span class="n">${x['Dívida']}<small>próxima ${dm(d)}${x['Parcela']?' · parcela '+x['Parcela']:''} · ${brl(x['Valor da parcela'])}</small></span><span class="v">${brl0(x['Em aberto'])}<small>em aberto</small></span></li>`;}).join('')+'</ul>';
     $('k-lista').querySelectorAll('li.click').forEach(li=>li.onclick=()=>{const x=DV[+li.dataset.i],d=data(x['Próxima parcela']);
-      const n=x['Valor da parcela']?Math.ceil(x['Em aberto']/x['Valor da parcela']):0;
+      const pp=String(x['Parcela']||'').split('/'), n=pp.length===2?(+pp[1]-+pp[0]+1):(x['Valor da parcela']?Math.ceil(x['Em aberto']/x['Valor da parcela']):0);
       abreFolha(`<div class="rot">Dívida</div><h2 class="tit" style="margin:4px 0 10px">${x['Dívida']}</h2>
         <ul class="lista"><li><span>Próxima parcela</span><span class="v">${SEML[d.getUTCDay()]}, ${dm(d)}</span></li>
+        ${x['Parcela']?`<li><span>Parcela que vai ser paga</span><span class="v">${x['Parcela']}</span></li>`:''}
         <li><span>Valor da parcela</span><span class="v">${brl(x['Valor da parcela'])}</span></li>
         <li><span>Saldo em aberto</span><span class="v">${brl(x['Em aberto'])}</span></li>
-        <li><span>Parcelas restantes (aprox.)</span><span class="v">${n||'–'}</span></li></ul>`);});
+        <li><span>Parcelas restantes${x['Parcela']?'':' (aprox.)'}</span><span class="v">${n||'–'}</span></li></ul>`);});
   }
 }
 
