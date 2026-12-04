@@ -240,19 +240,16 @@ nav button.on::after{content:"";width:18px;height:3px;border-radius:2px;backgrou
         <div id="c-cls"></div>
       </section>
       <section class="card">
-        <h2 class="tit">Indicadores</h2><div class="cap" id="ind-cap"></div>
-        <table id="c-ind"></table>
-      </section>
-      <section class="card">
-        <h2 class="tit" id="tab-tit">Mês a mês</h2><div class="cap" id="tab-cap"></div>
-        <table id="c-tab"></table>
+        <h2 class="tit" id="an-tit">Análise</h2><div class="cap" id="an-cap"></div>
+        <div class="g3" id="an-tiles"></div>
+        <div class="analise" id="an-txt" style="margin-top:0"></div>
       </section>
     </div>
 
     <!-- CONTAS -->
     <div class="tela" id="t-contas">
       <section class="card">
-        <div class="seg claro" id="k-modo"><button data-k="hoje" class="on">Hoje</button><button data-k="contas">Próximos 30 dias</button><button data-k="dividas">Dívidas</button></div>
+        <div class="seg claro" id="k-modo"><button data-k="hoje" class="on">Hoje</button><button data-k="sete">7 dias</button><button data-k="contas">30 dias</button><button data-k="dividas">Dívidas</button></div>
         <div id="k-lista"></div>
       </section>
     </div>
@@ -265,13 +262,14 @@ nav button.on::after{content:"";width:18px;height:3px;border-radius:2px;backgrou
         <div class="nota" id="x-saldo-n" style="margin-top:8px"></div>
       </section>
       <section class="card">
-        <div class="seg claro" id="d-modo"><button data-d="ano" class="on">Ano</button><button data-d="3m">Últimos 3 meses</button><button data-d="mes">Mês</button></div>
+        <div class="seg claro" id="d-modo"><button data-d="tudo">Desde 2024</button><button data-d="ano" class="on">Ano</button><button data-d="3m">3 meses</button><button data-d="mes">Mês</button></div>
         <h2 class="tit" id="d-tit"></h2><div class="cap" id="d-cap"></div>
         <div class="big" id="d-res" style="font-size:30px;margin:0 0 2px"></div><div class="nota" id="d-res-n" style="margin-bottom:8px"></div>
         <ul class="lista dre" id="d-lista"></ul>
         <div class="analise" id="d-analise"></div>
       </section>
       <section class="card">
+        <div class="seg claro" id="g-modo"><button data-g="fin" class="on">Resultado final</button><button data-g="op">Só operacional</button></div>
         <h2 class="tit">Resultado mês a mês</h2><div class="cap" id="d-graf-cap">Quanto sobrou (verde) ou faltou (vermelho) no caixa em cada mês · toque num mês</div>
         <div id="d-graf"></div>
       </section>
@@ -462,7 +460,7 @@ METAS.INV = null;
 const atual = R['Atualizado em']!=null ? data(R['Atualizado em']) : null;
 const nomeMes = d => MESL[d.getUTCMonth()]+(d.getUTCFullYear()!==MESES[MESES.length-1].d.getUTCFullYear()?' '+d.getUTCFullYear():'');
 
-let sel = MESES.length-1, comp='ant', aba='resumo', tipoCusto='CMV', modoV='dias', modoK='hoje', modoP='aberto', modoD='ano';
+let sel = MESES.length-1, comp='ant', aba='resumo', tipoCusto='CMV', modoV='dias', modoK='hoje', modoP='aberto', modoD='ano', modoG='fin';
 
 function mesComp(i){ const k=chave(MESES[i].d)-(comp==='ano'?12:1); return MESES.find(m=>chave(m.d)===k)||null; }
 function diasDoMes(m){ const k=chave(m.d); return DIAS.filter(x=>chave(x.d)===k); }
@@ -603,22 +601,27 @@ function custos(){
   $('c-tit').textContent=NT+' por mês';
   const MT=METAS[tipoCusto];
   $('c-cap').textContent = NOME_CUSTO[tipoCusto]+' · % sobre as vendas'+(MT!=null?' · em vermelho acima da meta de '+pct(MT):'')+' · toque num mês';
-  { const v30=R[tipoCusto+' % 30 dias'], fe=MESES.filter(x=>!x.parcial), u=fe[fe.length-1];
-    if(tipoCusto==='INV') como('c-como','Último mês',brl0(u.INV),MESL[u.d.getUTCMonth()]+' · '+pct(u.p.INV)+' das vendas','Meta','sem meta','fica fora do CF e do resultado operacional',null);
-    else como('c-como','Como está',pct(v30),'últimos 30 dias · '+brl0(R[tipoCusto+' 30 dias']),'Meta','até '+pct(MT),'das vendas',v30!=null&&v30!==''?+v30<=MT:null); }
-  $('c-total').innerHTML = `<span>${NT} de ${nomeMes(m.d)}${m.parcial?' (até hoje)':''}</span><b>${brl0(m[tipoCusto])}</b>`;
+  const fe=MESES.filter(x=>!x.parcial), mediaP=(()=>{const u=fe.slice(-12),f=u.reduce((s,x)=>s+x.fat,0);return f?u.reduce((s,x)=>s+x[tipoCusto],0)/f*100:0;})();
+  { // como está no mês escolhido (mês em andamento: últimos 30 dias, senão o começo do mês distorce)
+    const v30=R[tipoCusto+' % 30 dias'], usa30=m.parcial&&v30!=null&&v30!=='';
+    const vp=usa30?+v30:(m.p[tipoCusto]===''||m.p[tipoCusto]==null?null:+m.p[tipoCusto]), vr=usa30?+R[tipoCusto+' 30 dias']:m[tipoCusto];
+    const rotA=usa30?'Últimos 30 dias':'Em '+MESL[m.d.getUTCMonth()];
+    if(MT==null) como('c-como',rotA,brl0(vr),pct(vp)+' das vendas','Média 12 meses',pct(mediaP),'sem meta · fora do CF',null);
+    else como('c-como',rotA,brl0(vr),pct(vp)+' das vendas','Meta','até '+pct(MT),m.fat?'= '+brl0(MT/100*(usa30?+R['Vendas 30 dias']:m.fat))+(usa30?' em 30 dias':' no mês'):'',vp!=null?vp<=MT:null); }
+  $('c-total').innerHTML = `<span>${NT} de ${nomeMes(m.d)}${m.parcial?' (até hoje)':''}</span><b>${brl0(m[tipoCusto])}${m.fat?' · '+pct(m[tipoCusto]/m.fat*100):''}</b>`;
   grafBarras('c-graf', MESES.map((x,i)=>{const v=+x.p[tipoCusto]||0;return {v,rot:MES[x.d.getUTCMonth()],sel:i===sel,fraco:x.parcial,
-    cor:MT!=null&&v>MT?'var(--alerta)':null,tip:`<b>${pct(v)}</b>${nomeMes(x.d)} · ${brl0(x[tipoCusto])}${x.parcial?' (parcial)':''}`};}),
-    Object.assign({h:200,pct:true,rotulos:7,toque:(it,i)=>{sel=i;tudo();}}, MT!=null?{meta:MT,metaRot:'meta '+pct(MT)}:{}));
+    cor:MT!=null&&v>MT?'var(--alerta)':(MT!=null?'var(--ok)':null),tip:`<b>${pct(v)}</b>${nomeMes(x.d)} · ${brl0(x[tipoCusto])}${x.parcial?' (parcial)':''}`};}),
+    Object.assign({h:200,pct:true,rotulos:7,toque:(it,i)=>{sel=i;tudo();}}, MT!=null?{meta:MT,metaRot:'meta '+pct(MT)}:{meta:mediaP,metaRot:'média '+pct(mediaP)}));
   // classes
   const k=chave(m.d), ant=[k-1,k-2,k-3], CT=CLS.filter(x=>x.t===tipoCusto);
   $('cls-tit').textContent=NT+' por classe';
   const nomes=[...new Set(CT.filter(x=>x.k===k||ant.includes(x.k)).map(x=>x.c))];
   const lin=nomes.map(c=>({c,a:CT.filter(x=>x.k===k&&x.c===c).reduce((s,x)=>s+x.v,0),
     b:CT.filter(x=>ant.includes(x.k)&&x.c===c).reduce((s,x)=>s+x.v,0)/3})).filter(x=>x.a>=1||x.b>=1).sort((x,y)=>y.a-x.a);
-  $('cls-cap').textContent=nomeMes(m.d)+(m.parcial?' (até hoje)':'')+' · toque numa classe para ver de onde vem o gasto';
+  $('cls-cap').textContent=nomeMes(m.d)+(m.parcial?' (até hoje)':'')+' · valor e % de cada classe no '+NT+' · toque numa classe para ver de onde vem o gasto';
   const mx=Math.max(...lin.map(l=>Math.max(l.a,l.b)),1);
-  $('c-cls').innerHTML = lin.map(l=>`<div class="cls" data-c="${l.c}"><div class="t"><span>${l.c}</span><span>${brl0(l.a)}</span></div>
+  const totA=lin.reduce((s,l)=>s+l.a,0);
+  $('c-cls').innerHTML = lin.map(l=>`<div class="cls" data-c="${l.c}"><div class="t"><span>${l.c}</span><span>${brl0(l.a)} <small class="neu" style="font-weight:500">${totA?pct(l.a/totA*100):''}</small></span></div>
     <div class="trilho"><i style="width:${l.a/mx*100}%"></i><em style="left:calc(${l.b/mx*100}% - 1.5px)"></em></div></div>`).join('')||`<div class="nota">Sem gastos de ${tipoCusto} nesse mês.</div>`;
   $('c-cls').querySelectorAll('.cls').forEach(d=>d.onclick=()=>{
     const c=d.dataset.c, fs=FORN.filter(x=>x.t===tipoCusto&&x.c===c&&x.k===k).sort((a,b)=>(a.f==='Outros')-(b.f==='Outros')||b.v-a.v);
@@ -632,23 +635,27 @@ function custos(){
     grafBarras('folha-g', MESES.map((x,i)=>{const v=CT.filter(y=>y.k===chave(x.d)&&y.c===c).reduce((s,y)=>s+y.v,0);
       return {v,rot:MES[x.d.getUTCMonth()],sel:i===sel,fraco:x.parcial,tip:`<b>${brl(v)}</b>${nomeMes(x.d)}`};}),{h:190,rotulos:7,toque:()=>{}});
   });
-  // indicadores: 30 dias, últimos 3 meses fechados e ano (meses fechados)
-  const fechados=MESES.filter(x=>!x.parcial), ult=fechados[fechados.length-1], ano=ult.d.getUTCFullYear();
-  const p3=fechados.slice(-3), pA=fechados.filter(x=>x.d.getUTCFullYear()===ano);
-  const pc=(lst,t)=>{const f=lst.reduce((s,x)=>s+x.fat,0);return f?lst.reduce((s,x)=>s+x[t],0)/f*100:null;};
-  const T4=['CMV','CMO','CF','CV'], soma30=T4.reduce((s,t)=>s+(+R[t+' % 30 dias']||0),0), mTot=T4.reduce((s,t)=>s+METAS[t],0);
-  const cel=(v,mt)=>`<td class="${v==null||mt==null?'':(v>mt?'alto':'bom')}">${pct(v)}</td>`;
-  $('ind-cap').textContent=`% das vendas · vermelho acima da meta · 3 meses = ${MES[p3[0].d.getUTCMonth()]} a ${MES[ult.d.getUTCMonth()]} · ano = jan a ${MES[ult.d.getUTCMonth()]}/${String(ano).slice(2)}`;
-  $('c-ind').innerHTML='<tr><th></th><th>30 dias</th><th>3 meses</th><th>Ano</th><th>Meta</th></tr>'+
-    T4.map(t=>`<tr><td class="n0">${t}<small class="neu" style="display:block;font-size:10.5px;font-weight:400">${NOME_CUSTO[t].split(' (')[0]}</small></td>${cel(R[t+' % 30 dias']===''||R[t+' % 30 dias']==null?null:+R[t+' % 30 dias'],METAS[t])}${cel(pc(p3,t),METAS[t])}${cel(pc(pA,t),METAS[t])}<td class="neu">${pct(METAS[t])}</td></tr>`).join('')+
-    `<tr><td class="n0">Total</td>${cel(soma30||null,mTot)}${cel(T4.reduce((s,t)=>s+(pc(p3,t)||0),0),mTot)}${cel(T4.reduce((s,t)=>s+(pc(pA,t)||0),0),mTot)}<td class="neu">${pct(mTot)}</td></tr>`;
-  // mês a mês do custo escolhido
-  $('tab-tit').textContent=NT+' mês a mês';
-  $('tab-cap').textContent=NOME_CUSTO[tipoCusto]+(MT!=null?' · meta até '+pct(MT)+' das vendas':'')+' · toque num mês';
-  $('c-tab').innerHTML=`<tr><th>Mês</th><th>Vendas</th><th>${NT}</th><th>%</th></tr>`+
-    MESES.map((x,i)=>({x,i})).reverse().map(({x,i})=>`<tr class="${i===sel?'sel':''}" data-i="${i}" style="cursor:pointer"><td>${MES[x.d.getUTCMonth()]}/${String(x.d.getUTCFullYear()).slice(2)}${x.parcial?' <span class="tag parcial">até hoje</span>':''}</td>
-    <td>${brl0(x.fat)}</td><td>${brl0(x[tipoCusto])}</td>${cel(x.p[tipoCusto]===''||x.p[tipoCusto]==null?null:+x.p[tipoCusto],MT)}</tr>`).join('');
-  $('c-tab').querySelectorAll('tr[data-i]').forEach(r=>r.onclick=()=>{sel=+r.dataset.i;tudo();});
+  // análise do custo escolhido: 30 dias, 3 meses e ano + frases
+  const ult=fe[fe.length-1], ano=ult.d.getUTCFullYear(), p3=fe.slice(-3), pA=fe.filter(x=>x.d.getUTCFullYear()===ano), u12=fe.slice(-12);
+  const pc=lst=>{const f=lst.reduce((s,x)=>s+x.fat,0);return f?lst.reduce((s,x)=>s+x[tipoCusto],0)/f*100:null;};
+  const rs=lst=>lst.reduce((s,x)=>s+x[tipoCusto],0)/(lst.length||1);
+  const v30=R[tipoCusto+' % 30 dias']===''||R[tipoCusto+' % 30 dias']==null?null:+R[tipoCusto+' % 30 dias'];
+  const cor=v=>v==null||MT==null?'':(v>MT?'down':'up');
+  $('an-tit').textContent='Análise do '+NT;
+  $('an-cap').textContent=`% das vendas${MT!=null?' · meta até '+pct(MT):''} · 3 meses = ${MES[p3[0].d.getUTCMonth()]} a ${MES[ult.d.getUTCMonth()]} · ano = jan a ${MES[ult.d.getUTCMonth()]}`;
+  $('an-tiles').innerHTML=[['30 dias',v30,+R[tipoCusto+' 30 dias']||0,''],['3 meses',pc(p3),rs(p3),'/mês'],['Ano '+ano,pc(pA),rs(pA),'/mês']].map(([t,v,r,suf])=>
+    `<div class="mini"><span class="rot">${t}</span><b class="${cor(v)}">${pct(v)}</b><span class="nota">${brl0(r)}${suf}</span></div>`).join('');
+  const fr=[], mp=m.p[tipoCusto]===''||m.p[tipoCusto]==null?null:+m.p[tipoCusto];
+  if(MT!=null){ const dif=(pc(p3)-MT)/100*rs(p3)/(pc(p3)/100||1);
+    const exc3=(pc(p3)-MT)/100*(p3.reduce((s,x)=>s+x.fat,0)/3);
+    fr.push(exc3>0?`<p>⚠️ Nos últimos 3 meses o ${NT} ficou <b>${brl0(exc3)} por mês acima da meta</b> (${pct(pc(p3))} contra ${pct(MT)}).</p>`:`<p>✅ Nos últimos 3 meses o ${NT} ficou <b>${brl0(-exc3)} por mês abaixo da meta</b> (${pct(pc(p3))}).</p>`); }
+  else fr.push(`<p>Média dos últimos 12 meses: <b>${brl0(rs(u12))} por mês</b> (${pct(pc(u12))} das vendas). Não entra no CF nem no resultado operacional.</p>`);
+  const t3=pc(p3), tA=pc(pA); if(t3!=null&&tA!=null&&Math.abs(t3-tA)>=.3) fr.push(`<p>${t3>tA?'📈 Subindo':'📉 Caindo'}: os 3 últimos meses (${pct(t3)}) estão ${t3>tA?'acima':'abaixo'} da média do ano (${pct(tA)}).</p>`);
+  const ord=u12.filter(x=>x.fat).map(x=>({x,p:x[tipoCusto]/x.fat*100})).sort((a,b)=>a.p-b.p);
+  if(ord.length>2) fr.push(`<p>Melhor mês: <b>${nomeMes(ord[0].x.d)}</b> (${pct(ord[0].p)}). Pior: <b>${nomeMes(ord[ord.length-1].x.d)}</b> (${pct(ord[ord.length-1].p)}).</p>`);
+  if(!m.parcial && lin.length){ const mud=lin.map(l=>({c:l.c,d:l.a-l.b})).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d))[0], top=lin[0];
+    fr.push(`<p>Em ${MESL[m.d.getUTCMonth()]}: <b>${top.c}</b> é a maior classe (${totA?pct(top.a/totA*100):''} do ${NT}). ${mud&&Math.abs(mud.d)>=100?`Quem mais ${mud.d>0?'subiu':'caiu'} contra a média dos 3 meses antes: <b>${mud.c}</b> (${mud.d>0?'+':'−'}${brl0(Math.abs(mud.d))}).`:''}</p>`); }
+  $('an-txt').innerHTML=fr.join('');
 }
 
 function contas(){
@@ -667,9 +674,9 @@ function contas(){
       <div class="nota" style="margin-top:14px">Conta paga pelo Sicoob só vira <b>paga</b> depois de autorizada no app do banco e lida no extrato (de hora em hora). Se continuar em "falta pagar", falta autorizar.</div>`;
   } else if(modoK!=='dividas'){
     const todas=tab('CONTAS_PROX').filter(c=>+c['Valor']&&c['Obs']!=='paga'&&c['Obs']!=='atrasada');
-    const CT=todas;
+    const lim=new Date(HOJE.getTime()+7*864e5), CT=modoK==='sete'?todas.filter(c=>data(c['Data'])<=lim):todas;
     const total=CT.reduce((s,c)=>s+(+c['Valor']||0),0);
-    let h=`<div class="tot"><span>Total dos próximos 30 dias</span><b>${brl(total)}</b></div>`, ult='';
+    let h=`<div class="tot"><span>Total dos próximos ${modoK==='sete'?7:30} dias</span><b>${brl(total)}</b></div>`, ult='';
     const porDia={}; CT.forEach(c=>{const k=dm(data(c['Data'])); porDia[k]=(porDia[k]||0)+(+c['Valor']||0);});
     CT.forEach(c=>{const d=data(c['Data']),k=dm(d); if(k!==ult){h+=(ult?'</ul>':'')+`<div class="dia"><span>${SEML[d.getUTCDay()]} ${k}</span><b>${brl(porDia[k])}</b></div><ul class="lista">`;ult=k;}
       const sub=[c['Parcela']?'parcela '+c['Parcela']:'', c['Descrição']&&!String(c['Descrição']).includes(c['Parcela']||'§')?c['Descrição']:''].filter(Boolean).join(' · ');
@@ -762,28 +769,33 @@ function caixa(){
   $('x-saldo').textContent = brl(tot); $('x-saldo').className='big '+(tot>=0?'up':'down');
   $('x-bancos').innerHTML = [['Sicoob','Saldo Sicoob'],['Santander','Saldo Santander'],['Aplicado','Saldo aplicado Santander']].map(([n,k])=>
     `<div class="mini"><span class="rot">${n}</span><b class="${P[k]==null||P[k]===''?'':(+P[k]>=0?'up':'down')}">${P[k]==null||P[k]===''?'–':brl0(P[k])}</b></div>`).join('');
-  $('x-saldo-n').textContent = 'Contas + aplicação automática do Santander · última leitura dos extratos (de hora em hora, 6h às 22h)';
+  const da=P['Data aplicação']; $('x-saldo-n').textContent = 'Contas: última leitura dos extratos (de hora em hora, 6h às 22h) · aplicado: valor informado'+(da?' em '+(typeof da==='number'?dm(data(da)):String(da).slice(0,5)):'')+' (o banco não manda o rendimento)';
   const L=DRE(); document.querySelectorAll('#d-modo button').forEach(b=>b.classList.toggle('on',b.dataset.d===modoD));
   if(L.length){
     const k=chave(MESES[sel].d), i=Math.max(0,L.findIndex(x=>chave(x.d)===k)), fech=L.filter(x=>!x.parcial), ult=fech[fech.length-1];
     let lst, tit, cap;
-    if(modoD==='mes'){ lst=[L[i]]; tit='Resultado de '+nomeMes(L[i].d); cap=L[i].parcial?'Mês em andamento: a folha já saiu e as vendas ainda são de poucos dias, por isso costuma ficar negativo no começo do mês.':'Valores do mês e % sobre as vendas'; }
-    else if(modoD==='3m'){ lst=fech.slice(-3); tit='Últimos 3 meses'; cap=`Média por mês de ${MES[lst[0].d.getUTCMonth()]} a ${MES[ult.d.getUTCMonth()]} · % sobre as vendas`; }
-    else { const a=ult.d.getUTCFullYear(); lst=fech.filter(x=>x.d.getUTCFullYear()===a); tit='Ano de '+a; cap=`Média por mês de jan a ${MES[ult.d.getUTCMonth()]} (meses fechados) · % sobre as vendas`; }
+    const ANOS=bloco('DRE_ANO').map(x=>({a:+x.DRE_ANO,fat:+x.faturamento||0,CMV:+x.cmv||0,CMO:+x.cmo||0,CF:+x.cf||0,CV:+x.cv||0,op:+x.operacional||0,inv:+x.reforma||0,div:+x.dividas||0,ret:+x.retiradas||0,fin:+x.final||0,parcial:+x.parcial===1}));
+    if(modoD==='tudo'||modoD==='ano'){ const an=modoD==='tudo'?ANOS:ANOS.slice(-1);
+      lst=an; tit=modoD==='tudo'?`Desde ${an[0]?an[0].a:''} (total)`:`${an[0]?an[0].a:''} até hoje (total)`;
+      cap=modoD==='tudo'?'Tudo somado desde o começo dos dados da planilha · % sobre as vendas':'Total do ano, incluindo o mês em andamento · % sobre as vendas'; }
+    else if(modoD==='mes'){ lst=[L[i]]; tit='Resultado de '+nomeMes(L[i].d); cap=L[i].parcial?'Mês em andamento: a folha já saiu e as vendas ainda são de poucos dias, por isso costuma ficar negativo no começo do mês.':'Valores do mês e % sobre as vendas'; }
+    else { lst=fech.slice(-3); tit='Últimos 3 meses (total)'; cap=`Soma de ${MES[lst[0].d.getUTCMonth()]} a ${MES[ult.d.getUTCMonth()]} · % sobre as vendas`; }
     const o={}; ['fat','CMV','CMO','CF','CV','op','inv','div','ret','fin'].forEach(c=>o[c]=lst.reduce((s,x)=>s+x[c],0));
-    const n=lst.length, r=o.fin/n;
+    const nm=modoD==='mes'?1:modoD==='3m'?3:Math.max(1,lst.reduce((s,x)=>s+(x.parcial?HOJE.getUTCMonth()+1:12),0)), r=o.fin;
     $('d-tit').textContent=tit; $('d-cap').textContent=cap;
     $('d-res').textContent=(r>=0?'Sobrou ':'Faltou ')+brl0(Math.abs(r)); $('d-res').className='big '+(r>=0?'up':'down');
-    $('d-res-n').textContent=n>1?`por mês, em média · no total ${sinal(o.fin)}`:'no caixa, depois de tudo';
-    $('d-lista').innerHTML=linhasDre(o,n); $('d-analise').innerHTML=analise(o,n);
+    $('d-res-n').innerHTML=`no caixa, depois de tudo · operacional <b class="${o.op>=0?'up':'down'}">${sinal(o.op)}</b>`+(nm>1?` · por mês: ${sinal(o.fin/nm)}`:'');
+    $('d-lista').innerHTML=linhasDre(o,1); $('d-analise').innerHTML=analise(o,nm)+(modoD==='tudo'?'<p>'+lst.map(x=>`${x.a}${x.parcial?' (até hoje)':''}: <b class="${x.fin>=0?'up':'down'}">${sinal(x.fin)}</b>`).join(' · ')+'</p>':'');
     $('d-ret').onclick=()=>{ const RT=bloco('RETIRADA').map(x=>({d:data(x.RETIRADA),f:x.fornecedor,ds:x.descricao,v:+x.valor||0})), g={};
       RT.forEach(x=>{const kk=chave(x.d);(g[kk]=g[kk]||[]).push(x);});
       abreFolha('<div class="rot">Retiradas dos sócios</div><h2 class="tit" style="margin:4px 0 6px">O que saiu para os sócios</h2><div class="cap">Plano de saúde do Pedro, Laura e Maria Helena, contas pessoais e retiradas · 4 meses</div>'+
         Object.keys(g).sort((a,b)=>b-a).map(kk=>{const l=g[kk],t=l.reduce((s,x)=>s+x.v,0);return `<div class="dia"><span>${MESL[kk%12]} ${Math.floor(kk/12)}</span><b>${brl(t)}</b></div><ul class="lista compacta">`+
           l.map(x=>`<li><span class="n">${x.ds||x.f}<small>${dm(x.d)} · ${x.f}</small></span><span class="v">${brl(x.v)}</span></li>`).join('')+'</ul>';}).join('')||'<div class="nota">Nenhuma retirada.</div>'); };
     const pos=fech.filter(x=>x.fin>=0).length;
-    $('d-graf-cap').textContent=`Sobrou (verde) ou faltou (vermelho) no caixa · ${pos} de ${fech.length} meses fechados sobraram · toque num mês`;
-    grafSinal('d-graf', L.map((x,j)=>({v:x.fin,rot:MES[x.d.getUTCMonth()],fraco:x.parcial,sel:modoD==='mes'&&j===i})), (it,j)=>{ const kk=chave(L[j].d), mi=MESES.findIndex(mm=>chave(mm.d)===kk); if(mi>=0){sel=mi; modoD='mes'; tudo();} });
+    document.querySelectorAll('#g-modo button').forEach(b=>b.classList.toggle('on',b.dataset.g===modoG));
+    const posO=fech.filter(x=>x.op>=0).length;
+    $('d-graf-cap').textContent=modoG==='op'?`Só a operação: vendas menos mercadoria, pessoal, fixos e variáveis (sem reforma, dívidas e retiradas) · ${posO} de ${fech.length} meses positivos`:`Sobrou (verde) ou faltou (vermelho) no caixa, depois de tudo · ${pos} de ${fech.length} meses fechados sobraram · toque num mês`;
+    grafSinal('d-graf', L.map((x,j)=>({v:modoG==='op'?x.op:x.fin,rot:MES[x.d.getUTCMonth()],fraco:x.parcial,sel:modoD==='mes'&&j===i})), (it,j)=>{ const kk=chave(L[j].d), mi=MESES.findIndex(mm=>chave(mm.d)===kk); if(mi>=0){sel=mi; modoD='mes'; tudo();} });
   }
   $('x-sair').onclick = () => { localStorage.removeItem(CHAVE+':pin'); localStorage.removeItem(CHAVE+':dados'); location.reload(); };
 }
@@ -804,6 +816,7 @@ document.querySelectorAll('#c-tipo button').forEach(b=>b.onclick=()=>{tipoCusto=
 document.querySelectorAll('#k-modo button').forEach(b=>b.onclick=()=>{modoK=b.dataset.k;contas();});
 document.querySelectorAll('#p-modo button').forEach(b=>b.onclick=()=>{modoP=b.dataset.p;pendencias();});
 document.querySelectorAll('#d-modo button').forEach(b=>b.onclick=()=>{modoD=b.dataset.d;caixa();});
+document.querySelectorAll('#g-modo button').forEach(b=>b.onclick=()=>{modoG=b.dataset.g;caixa();});
 if(document.querySelectorAll('#nav button').length>=7) $('nav').classList.add('n7');
 if(atual) { const t='atualizado '+dm(atual)+' '+atual.toISOString().slice(11,16); $('atual').textContent=t; $('rodape').textContent='Dados da planilha do restaurante · '+t; }
 tudo();
