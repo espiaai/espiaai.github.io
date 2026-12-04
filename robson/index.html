@@ -13,7 +13,9 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="marca.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="titulo.ttf" as="font" type="font/ttf" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--azul:#103D66;--azul-2:#2a5f93;--mostarda:#E5AF56;--mostarda-esc:#a8792c;--creme:#EFECD9;--off:#FBF4E4;--card:#fffdf8;
   --tinta:#13283d;--tinta-2:#4d5f70;--tinta-3:#8593a0;--linha:#ebe4d0;--alerta:#b4472f;--ok:#2f7a52;
@@ -141,8 +143,13 @@ nav button.on::after{content:"";width:18px;height:3px;border-radius:2px;backgrou
 .instala .seta{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);width:0;height:0;border:11px solid transparent;border-bottom:0;border-top-color:var(--azul)}
 .sair{background:none;border:1px solid var(--linha);color:var(--tinta-2);border-radius:99px;padding:7px 14px;font:600 12px Inter,sans-serif;cursor:pointer;margin-top:4px}
 </style>
-<style>:root{--azul:#103D66;--azul-2:#2a5f93;--mostarda:#E5AF56;--mostarda-esc:#a8792c;--creme:#EFECD9;--off:#FBF4E4;--fonte-tit:"Cormorant SC"}
-.marca,.tela-tit,.tit{font-family:var(--fonte-tit),serif}</style>
+<style>:root{--azul:#103D66;--azul-2:#2a5f93;--mostarda:#E5AF56;--mostarda-esc:#a8792c;--creme:#EFECD9;--off:#FBF4E4;--fonte-tit:"Heaven Mine";--fonte-marca:"Epoque Seria"}
+.tela-tit,.tit{font-family:var(--fonte-tit),serif}
+.marca{font-family:var(--fonte-marca),serif}
+@font-face{font-family:"Heaven Mine";src:url("titulo.ttf") format("truetype");font-display:swap}
+@font-face{font-family:"Epoque Seria";src:url("marca.ttf") format("truetype");font-display:swap}
+.tela-tit,.tit{font-weight:400;letter-spacing:.03em}.tela-tit{font-size:32px}.tit{font-size:22px}
+.capa .logo-capa{width:min(190px,52vw);height:auto;margin-bottom:6px}</style>
 </head>
 <body>
 <div class="app">
@@ -257,8 +264,7 @@ nav button.on::after{content:"";width:18px;height:3px;border-radius:2px;backgrou
 <div id="tip"></div>
 
 <div class="capa" id="capa">
-  <div class="mono"><span>R</span></div>
-  <div class="marca"><b>ROBSON</b> — ARMAZÉM &amp; RESTAURANTE</div>
+  <img class="logo-capa" src="logo.png" alt="Robson">
   <div id="capa-c"><div class="giro"></div></div>
   <div class="assina">ESPIA.AI</div>
 </div>
@@ -318,6 +324,12 @@ async function busca(primeira){
   const guardado = localStorage.getItem(CHAVE+':dados');
   if (guardado && (!CFG.pin || localStorage.getItem(CHAVE+':pin'))) { D = JSON.parse(guardado); roda(); }
   busca();
+  // app aberto em segundo plano no celular não recarrega sozinho: busca de novo ao voltar e a cada 5 min
+  let ultima = Date.now();
+  const de_novo = () => { if (!document.hidden && D && Date.now() - ultima > 60000) { ultima = Date.now(); busca(); } };
+  document.addEventListener('visibilitychange', de_novo);
+  window.addEventListener('pageshow', de_novo);
+  setInterval(() => { ultima = 0; de_novo(); }, 5 * 60000);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 </script>
