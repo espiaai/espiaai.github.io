@@ -71,6 +71,7 @@ svg{display:block;width:100%;overflow:visible;touch-action:pan-y}
 svg text{font-family:Inter,sans-serif;font-size:10.5px;fill:var(--tinta-3)}
 svg text.val{font-size:9.5px;font-weight:600;fill:var(--tinta-2);paint-order:stroke;stroke:var(--card);stroke-width:3px;stroke-linejoin:round}
 svg text.val.dentro{fill:#fff;stroke:none}
+svg text.val.meta{fill:var(--mostarda-esc);font-size:10.5px;font-weight:700}
 .lista{list-style:none;margin:0;padding:0}
 .lista li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--linha);font-size:14px;align-items:center}
 .lista li:last-child{border-bottom:0}
@@ -78,9 +79,14 @@ svg text.val.dentro{fill:#fff;stroke:none}
 .lista .v{font-weight:600;white-space:nowrap;text-align:right}
 .lista small{display:block;color:var(--tinta-3);font-size:12px;margin-top:2px;font-weight:400}
 .lista li.click{cursor:pointer}
-.dia{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mostarda-esc);margin:14px 0 0}
+.lista.compacta li{padding:7px 0;font-size:13.5px}
+.dia{display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mostarda-esc);margin:14px 0 0}
 .tot{display:flex;justify-content:space-between;align-items:baseline;background:var(--azul);color:var(--creme);border-radius:13px;padding:11px 14px;font-size:13px}
 .tot b{font-size:19px;color:#fff}
+.dia b{font-size:13px;letter-spacing:0;color:var(--azul)}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.g3 .mini{padding:9px 8px}.g3 .mini b{font-size:13.5px;white-space:nowrap}
+.forn{margin-top:14px}
 .cls{margin:0 0 12px;cursor:pointer}
 .cls .t{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px}
 .cls .t span:last-child{font-weight:600}
@@ -93,10 +99,11 @@ th:first-child,td:first-child{text-align:left}
 td{padding:9px 4px;text-align:right;border-bottom:1px solid var(--linha)}
 tr.sel td{background:#f6eedb;font-weight:600}
 td.alto{color:var(--alerta);font-weight:600}
+td.bom{color:var(--ok)}
 /* navegação */
 nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;background:rgba(255,253,248,.94);backdrop-filter:blur(12px);
   border-top:1px solid var(--linha);display:flex;padding:6px 6px calc(6px + var(--sab));z-index:6}
-nav button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font:600 11px Inter,sans-serif;color:var(--tinta-3);padding:6px 0;cursor:pointer}
+nav button{flex:1;min-width:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font:600 10.5px Inter,sans-serif;color:var(--tinta-3);padding:6px 0;cursor:pointer}
 nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
 nav button.on{color:var(--azul)}
 nav button.on svg{stroke:var(--azul)}
@@ -172,12 +179,13 @@ nav button.on::after{content:"";width:18px;height:3px;border-radius:2px;backgrou
         <div class="delta" id="r-delta"></div>
         <div class="barra" id="r-barra"><i></i><em></em></div>
         <div class="nota" id="r-meta"></div>
+        <ul class="lista compacta" id="r-ritmo"></ul>
         <div class="g2" style="margin-top:12px">
           <div class="mini"><span class="rot">Média por dia</span><b id="r-media"></b><span class="nota" id="r-media-n"></span></div>
           <div class="mini"><span class="rot">Melhor dia</span><b id="r-melhor"></b><span class="nota" id="r-melhor-n"></span></div>
         </div>
       </section>
-      <section class="g2" id="r-custos"></section>
+      <section><div class="cap" id="r-custos-cap" style="margin:0 2px 8px"></div><div class="g2" id="r-custos"></div></section>
       <section class="card">
         <h2 class="tit">Dia a dia</h2><div class="cap">Toque numa barra para ver o dia</div>
         <div class="leg"><span><i class="sw" style="background:var(--azul)"></i>Vendas</span><span><i class="sw l"></i>Meta do dia</span></div>
@@ -195,11 +203,11 @@ nav button.on::after{content:"";width:18px;height:3px;border-radius:2px;backgrou
         <div id="v-graf"></div>
       </section>
       <section class="card">
-        <h2 class="tit">Por dia da semana</h2><div class="cap" id="ds-cap"></div>
+        <h2 class="tit" id="ds-tit">Por dia da semana</h2><div class="cap" id="ds-cap"></div>
         <div id="v-semana"></div>
       </section>
       <section class="card">
-        <h2 class="tit">Melhores dias</h2><div class="cap" id="top-cap"></div>
+        <h2 class="tit" id="top-tit">Melhores dias</h2><div class="cap" id="top-cap"></div>
         <ul class="lista" id="v-top"></ul>
       </section>
     </div>
@@ -211,6 +219,7 @@ nav button.on::after{content:"";width:18px;height:3px;border-radius:2px;backgrou
           <button data-t="CMV" class="on">CMV</button><button data-t="CMO">CMO</button><button data-t="CF">CF</button><button data-t="CV">CV</button>
         </div>
         <h2 class="tit" id="c-tit"></h2><div class="cap" id="c-cap"></div>
+        <div class="tot" id="c-total" style="margin-bottom:12px"></div>
         <div id="c-graf"></div>
       </section>
       <section class="card">
@@ -219,7 +228,7 @@ nav button.on::after{content:"";width:18px;height:3px;border-radius:2px;backgrou
         <div id="c-cls"></div>
       </section>
       <section class="card">
-        <h2 class="tit">Todos os meses</h2><div class="cap">% sobre o faturamento</div>
+        <h2 class="tit">Todos os meses</h2><div class="cap" id="tab-cap">% sobre o faturamento · em vermelho acima da meta</div>
         <div style="overflow-x:auto"><table id="c-tab"></table></div>
       </section>
     </div>
@@ -248,6 +257,14 @@ nav button.on::after{content:"";width:18px;height:3px;border-radius:2px;backgrou
         <button class="sair" id="x-sair">Bloquear este aparelho</button>
       </section>
     </div>
+    <!-- PENDÊNCIAS (só perfil com PIN): tiradas do grupo dos sócios -->
+    <div class="tela" id="t-pendencias">
+      <section class="card">
+        <div class="seg claro" id="p-modo"><button data-p="aberto" class="on">Em aberto</button><button data-p="Feito">Feitas</button></div>
+        <div class="cap" id="p-cap"></div>
+        <div id="p-lista"></div>
+      </section>
+    </div>
     <div class="rodape" id="rodape"></div>
   </main>
 
@@ -256,6 +273,7 @@ nav button.on::after{content:"";width:18px;height:3px;border-radius:2px;backgrou
     <button data-t="vendas"><svg viewBox="0 0 24 24"><path d="M5 20V11M10 20V5M15 20v-7M20 20V8"/></svg>Vendas</button>
     <button data-t="custos"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v8l6 4"/></svg>Custos</button>
     <button data-t="contas"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>Contas</button>
+    <button data-t="pendencias"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18h2"/></svg>Pendências</button>
     <button data-t="caixa"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M3 11h18M7 15h4M16 4l-9 3"/></svg>Caixa</button>
   </nav>
 </div>
@@ -396,7 +414,9 @@ function grafBarras(alvo,itens,o={}){
   if(emMil) el('text',{x:W-m.r,y:9,'text-anchor':'end',class:'val'},s).textContent='valores nas barras em R$ mil';
   if(o.meta!==undefined){ let d='';
     itens.forEach((it,i)=>{const mv=typeof o.meta==='number'?o.meta:it.meta;if(mv==null)return;const y=m.t+ih-mv/max*ih,x0=m.l+i*slot;d+=(d?'L':'M')+x0+','+y+'L'+(x0+slot)+','+y;});
-    el('path',{d,fill:'none',stroke:'var(--mostarda-esc)','stroke-width':2,'stroke-dasharray':'5 4'},s);}
+    el('path',{d,fill:'none',stroke:'var(--mostarda-esc)','stroke-width':2,'stroke-dasharray':'5 4'},s);
+    if(o.metaRot){ const ult=[...itens].reverse().find(it=>(typeof o.meta==='number'?o.meta:it.meta)!=null); const mv=typeof o.meta==='number'?o.meta:(ult&&ult.meta);
+      if(mv!=null){ const y=m.t+ih-mv/max*ih; el('text',{x:W-m.r,y:y-5,'text-anchor':'end',class:'val meta'},s).textContent=o.metaRot; } } }
 }
 
 // ---------- dados ----------
@@ -405,12 +425,15 @@ const DIAS = tab('HIST_DIA').map(x=>({d:data(x['Data']),v:+x['Vendas']||0,meta:+
 const MESES = tab('HIST_MES').map(x=>({d:data(x['Mês']),fat:+x['Faturamento']||0,meta:+x['Meta']||0,parcial:+x['Parcial']===1,
   CMV:+x['CMV']||0,CMO:+x['CMO']||0,CF:+x['CF']||0,CV:+x['CV']||0,
   p:{CMV:x['CMV %'],CMO:x['CMO %'],CF:x['CF %'],CV:x['CV %']}}));
-const CLS = tab('HIST_CLASSES').map(x=>({k:chave(data(x['Mês'])),c:x['Classe'],v:+x['Valor']||0,t:x['Tipo']||'CMV'}));
+const CLS0 = tab('HIST_CLASSES').map(x=>({k:chave(data(x['Mês'])),c:x['Classe'],v:+x['Valor']||0,t:x['Tipo']||'CMV',f:x['Fornecedor']||''}));
+const CLS = CLS0.filter(x=>!x.f), FORN = CLS0.filter(x=>x.f);
 const META_CMV = +R['Meta CMV %']||35;
+const METAS = {CMV:META_CMV, CMO:+R['Meta CMO %']||25, CF:+R['Meta CF %']||15, CV:+R['Meta CV %']||10};
+const NOME_CUSTO = {CMV:'mercadoria (comida e bebida)', CMO:'pessoal (folha e encargos)', CF:'custos fixos', CV:'custos variáveis'};
 const atual = R['Atualizado em']!=null ? data(R['Atualizado em']) : null;
 const nomeMes = d => MESL[d.getUTCMonth()]+(d.getUTCFullYear()!==MESES[MESES.length-1].d.getUTCFullYear()?' '+d.getUTCFullYear():'');
 
-let sel = MESES.length-1, comp='ant', aba='resumo', tipoCusto='CMV', modoV='dias', modoK='contas';
+let sel = MESES.length-1, comp='ant', aba='resumo', tipoCusto='CMV', modoV='dias', modoK='contas', modoP='aberto';
 
 function mesComp(i){ const k=chave(MESES[i].d)-(comp==='ano'?12:1); return MESES.find(m=>chave(m.d)===k)||null; }
 function diasDoMes(m){ const k=chave(m.d); return DIAS.filter(x=>chave(x.d)===k); }
@@ -431,30 +454,44 @@ function resumo(){
   $('r-tag').innerHTML = m.parcial?'<span class="tag parcial">mês em andamento</span>':'<span class="tag">fechado</span>';
   $('r-vendas').textContent = brl(m.fat);
   const rot = comp==='ano' ? 'vs '+(c?MES[c.d.getUTCMonth()]+'/'+String(c.d.getUTCFullYear()).slice(2):'ano passado') : 'vs '+(c?MESL[c.d.getUTCMonth()]:'mês anterior');
-  $('r-delta').innerHTML = variacao(m.fat, base, rot + (m.parcial&&c?(dias.length===1?', no 1º dia de venda':`, nos ${dias.length} primeiros dias de venda`):''));
+  if(c && base){ const r=(m.fat/base-1)*100, nm=comp==='ano'?MES[c.d.getUTCMonth()]+'/'+String(c.d.getUTCFullYear()).slice(2):MESL[c.d.getUTCMonth()];
+    $('r-delta').innerHTML = `<span class="${r>=0?'up':'down'}">${r>=0?'▲':'▼'} ${Math.abs(r).toFixed(0)}% ${r>=0?'acima':'abaixo'} de ${nm}</span>`+(m.parcial?` <span class="neu">no mesmo ponto do mês</span>`:'');
+  } else $('r-delta').innerHTML='<span class="neu">sem dado para comparar</span>';
   const pm = m.meta? m.fat/m.meta*100 : 0;
   $('r-barra').querySelector('i').style.width = Math.min(100,pm)+'%';
   const em=$('r-barra').querySelector('em');
   if(m.parcial && m.meta){ const esperado = diasDoMes(m).reduce((s,x)=>s+x.meta,0)/m.meta*100; em.style.display='block'; em.style.left=Math.min(99.5,esperado)+'%'; }
   else em.style.display='none';
-  $('r-meta').innerHTML = `<b>${pct(pm)}</b> da meta de ${brl0(m.meta)}`+(m.parcial?' · a marca azul é onde deveria estar hoje':'');
+  $('r-meta').innerHTML = `<b>${pct(pm)}</b> da meta do mês (${brl0(m.meta)})`;
+  const esp = diasDoMes(m).reduce((s,x)=>s+x.meta,0);   // meta dos dias de venda até hoje (sem domingos)
+  if(m.parcial && esp){ const dif=m.fat-esp;
+    $('r-ritmo').innerHTML = `<li><span>Deveria ter vendido até hoje</span><span class="v">${brl0(esp)}</span></li>
+      <li><span>${dif>=0?'Acima do esperado':'Falta para chegar lá'}</span><span class="v ${dif>=0?'up':'down'}">${brl0(Math.abs(dif))}</span></li>`; }
+  else $('r-ritmo').innerHTML = m.meta? `<li><span>${m.fat>=m.meta?'Passou da meta em':'Faltou para a meta'}</span><span class="v ${m.fat>=m.meta?'up':'down'}">${brl0(Math.abs(m.fat-m.meta))}</span></li>` : '';
   const media = dias.length? m.fat/dias.length : 0, metaDia = dias.length? diasDoMes(m).reduce((s,x)=>s+x.meta,0)/diasDoMes(m).length : 0;
   $('r-media').textContent = brl0(media);
-  $('r-media-n').innerHTML = metaDia? `<span class="${media>=metaDia?'up':'down'}">${media>=metaDia?'▲':'▼'} ${Math.abs((media/metaDia-1)*100).toFixed(0)}%</span> vs meta/dia` : '';
+  $('r-media-n').innerHTML = metaDia? `meta: ${brl0(metaDia)} por dia` : '';
   const melhor = dias.slice().sort((a,b)=>b.v-a.v)[0];
   $('r-melhor').textContent = melhor? brl0(melhor.v) : '–';
   $('r-melhor-n').textContent = melhor? SEML[melhor.d.getUTCDay()]+' '+dm(melhor.d) : '';
   // custos
+  // mês em andamento: CMV nos últimos 30 dias; pessoal, fixos e variáveis no último mês fechado (são contas do mês)
+  const fech = m.parcial ? MESES[sel-1] : m;
+  $('r-custos-cap').innerHTML = m.parcial
+    ? `<b>Custos</b> em % das vendas · mercadoria nos últimos 30 dias, os outros em ${MESL[fech.d.getUTCMonth()]} (último mês fechado)`
+    : `<b>Custos de ${MESL[m.d.getUTCMonth()]}</b> em % das vendas`;
   $('r-custos').innerHTML = ['CMV','CMO','CF','CV'].map(t=>{
-    const v=m.p[t], vc=c?c.p[t]:null, dif=(v!=null&&v!==''&&vc!=null&&vc!=='')? v-vc : null;
-    const alto = t==='CMV' && v>META_CMV;
-    return `<div class="card tile" data-t="${t}"><div class="rot">${t}${m.parcial?' <span class="tag parcial">parcial</span>':''}</div>
-      <div class="v ${alto?'alto':''}">${pct(v)}</div>
-      <div class="nota">${m.parcial?'<span class="neu">mês em andamento</span>':dif==null?'<span class="neu">sem comparação</span>':`<span class="${dif<=0?'up':'down'}">${dif>0?'▲':'▼'} ${n1(Math.abs(dif))} p.p.</span>`}${t==='CMV'?` · meta ${pct(META_CMV)}`:''}</div></div>`;}).join('');
-  $('r-custos').querySelectorAll('.tile').forEach(t=>t.onclick=()=>{tipoCusto=t.dataset.t; troca('custos');});
+    const trinta = m.parcial && t==='CMV' && R['CMV % 30 dias']!=null && R['CMV % 30 dias']!=='';
+    const v = trinta ? +R['CMV % 30 dias'] : (fech? fech.p[t] : null), rs = trinta ? +R['CMV 30 dias'] : (fech? fech[t] : 0);
+    const alto = v!=null && v!=='' && +v>METAS[t];
+    return `<div class="card tile" data-t="${t}"><div class="rot">${t}</div>
+      <div class="v ${alto?'alto':'ok'}">${pct(v)}</div>
+      <div class="nota">${brl0(rs)} · ${trinta?'30 dias':MES[fech.d.getUTCMonth()]}<br><span class="${alto?'down':'up'}">meta até ${pct(METAS[t])}</span></div>
+      <div class="nota neu" style="font-size:11px;margin-top:3px">${NOME_CUSTO[t]}</div></div>`;}).join('');
+  $('r-custos').querySelectorAll('.tile').forEach(t=>t.onclick=()=>{tipoCusto=t.dataset.t; if(m.parcial && t.dataset.t!=='CMV') sel=MESES.indexOf(fech); troca('custos'); chips();});
   grafBarras('r-graf', diasDoMes(m).map(x=>({v:x.v,meta:x.meta,rot:String(x.d.getUTCDate()),rotl:SEML[x.d.getUTCDay()]+', '+dm(x.d),
     tip:`<b>${brl(x.v)}</b>${SEM[x.d.getUTCDay()]} ${dm(x.d)} · meta ${brl0(x.meta)}`,
-    det:`Meta do dia ${brl0(x.meta)} · ${x.v>=x.meta?'<span class="up">▲ '+((x.v/x.meta-1)*100).toFixed(0)+'% acima</span>':'<span class="down">▼ '+((1-x.v/x.meta)*100).toFixed(0)+'% abaixo</span>'}`})),{meta:null,h:190,maxw:16});
+    det:`Meta do dia ${brl0(x.meta)} · ${x.v>=x.meta?'<span class="up">▲ '+((x.v/x.meta-1)*100).toFixed(0)+'% acima</span>':'<span class="down">▼ '+((1-x.v/x.meta)*100).toFixed(0)+'% abaixo</span>'}`})),{meta:null,h:190,maxw:16,metaRot:'meta '+brl0((diasDoMes(m)[0]||{}).meta)});
 }
 
 function vendas(){
@@ -463,7 +500,7 @@ function vendas(){
   if(modoV==='dias'){
     $('v-tit').textContent='Vendas de '+nomeMes(m.d); $('v-cap').textContent='Cada barra é um dia · linha tracejada é a meta';
     grafBarras('v-graf', diasDoMes(m).map(x=>({v:x.v,meta:x.meta,rot:String(x.d.getUTCDate()),rotl:SEML[x.d.getUTCDay()]+', '+dm(x.d),
-      tip:`<b>${brl(x.v)}</b>${SEM[x.d.getUTCDay()]} ${dm(x.d)}`,det:`Meta do dia ${brl0(x.meta)}`})),{meta:null,h:220,maxw:16});
+      tip:`<b>${brl(x.v)}</b>${SEM[x.d.getUTCDay()]} ${dm(x.d)}`,det:`Meta do dia ${brl0(x.meta)}`})),{meta:null,h:220,maxw:16,metaRot:'meta '+brl0((diasDoMes(m)[0]||{}).meta)});
   } else if(modoV==='semanas'){
     const fim = diasDoMes(m).slice(-1)[0]?.d || DIAS[DIAS.length-1].d;
     const seg = new Date(fim.getTime()-((fim.getUTCDay()+6)%7)*864e5), sem=[];
@@ -471,12 +508,15 @@ function vendas(){
       sem.push({a, v:DIAS.filter(x=>x.d>=a&&x.d<b).reduce((s,x)=>s+x.v,0)}); }
     $('v-tit').textContent='Vendas por semana'; $('v-cap').textContent='12 semanas até '+dm(fim)+' · segunda a sábado';
     grafBarras('v-graf', sem.map((s,i)=>({v:s.v,rot:dm(s.a),rotl:'Semana de '+dm(s.a),fraco:i===11&&m.parcial,
-      tip:`<b>${brl(s.v)}</b>semana de ${dm(s.a)}`, det:i>0&&sem[i-1].v?variacao(s.v,sem[i-1].v,'vs semana anterior'):''})),{h:220,rotulos:4});
+      tip:`<b>${brl(s.v)}</b>semana de ${dm(s.a)}`, det:i>0&&sem[i-1].v?variacao(s.v,sem[i-1].v,'vs semana anterior'):''})),{h:220,rotulos:4,meta:DIAS[DIAS.length-1].meta*6,metaRot:'meta da semana '+brl0(DIAS[DIAS.length-1].meta*6)});
+    analiseSemanas(sem, m); return;
   } else {
     $('v-tit').textContent='Faturamento por mês'; $('v-cap').textContent='Toque num mês para abri-lo';
     grafBarras('v-graf', MESES.map((x,i)=>({v:x.fat,rot:MES[x.d.getUTCMonth()],fraco:x.parcial,sel:i===sel,tip:`<b>${brl(x.fat)}</b>${nomeMes(x.d)}${x.parcial?' (parcial)':''}`})),
-      {h:220,rotulos:7,meta:MESES[0].meta,toque:(it,i)=>{sel=i;tudo();}});
+      {h:220,rotulos:7,meta:MESES[0].meta,metaRot:'meta '+brl0(MESES[0].meta),toque:(it,i)=>{sel=i;tudo();}});
+    analiseMeses(); return;
   }
+  $('ds-tit').textContent='Por dia da semana'; $('top-tit').textContent='Melhores dias';
   // dia da semana: últimos 3 meses até o mês escolhido
   const k=chave(m.d), jan=DIAS.filter(x=>chave(x.d)<=k&&chave(x.d)>k-3&&x.v>0), med=[1,2,3,4,5,6].map(w=>{const l=jan.filter(x=>x.d.getUTCDay()===w);return {w,v:l.length?l.reduce((s,x)=>s+x.v,0)/l.length:0,n:l.length};});
   $('ds-cap').textContent='Média de vendas, 3 meses até '+nomeMes(m.d);
@@ -487,33 +527,59 @@ function vendas(){
   $('v-top').innerHTML = top.map((x,i)=>`<li><span class="n">${i+1}. ${SEML[x.d.getUTCDay()]}, ${dm(x.d)}</span><span class="v">${brl(x.v)}</span></li>`).join('')||'<li>Sem vendas ainda</li>';
 }
 
+function analiseSemanas(sem, m){
+  $('ds-tit').textContent='Semana contra a anterior'; $('ds-cap').textContent='Últimas 6 semanas · segunda a sábado';
+  $('v-semana').innerHTML='<ul class="lista">'+sem.slice(-6).reverse().map((s,j)=>{const i=sem.length-1-j, a=sem[i-1];
+    const r=a&&a.v?(s.v/a.v-1)*100:null;
+    return `<li><span class="n">Semana de ${dm(s.a)}${i===sem.length-1&&m.parcial?'<small>em andamento</small>':''}</span><span class="v">${brl0(s.v)}${r==null?'':`<small class="${r>=0?'up':'down'}">${r>=0?'▲':'▼'} ${Math.abs(r).toFixed(0)}% ${r>=0?'acima':'abaixo'} da anterior</small>`}</span></li>`;}).join('')+'</ul>';
+  const top=sem.slice(0, m.parcial?-1:undefined).filter(s=>s.v>0).sort((a,b)=>b.v-a.v).slice(0,5);
+  $('top-tit').textContent='Melhores semanas'; $('top-cap').textContent='Entre as últimas 12 semanas fechadas';
+  $('v-top').innerHTML=top.map((s,i)=>`<li><span class="n">${i+1}. semana de ${dm(s.a)}</span><span class="v">${brl(s.v)}</span></li>`).join('');
+}
+function analiseMeses(){
+  $('ds-tit').textContent='Média por dia de venda'; $('ds-cap').textContent='Quanto se vendeu, em média, em cada dia aberto do mês';
+  const md=MESES.map(x=>{const d=diasDoMes(x).filter(y=>y.v>0).length;return {x,v:d?x.fat/d:0,d};});
+  grafBarras('v-semana', md.map((o,i)=>({v:o.v,rot:MES[o.x.d.getUTCMonth()],fraco:o.x.parcial,sel:i===sel,tip:`<b>${brl0(o.v)}</b>${nomeMes(o.x.d)} · ${o.d} dias`})),
+    {h:170,rotulos:7,meta:DIAS[DIAS.length-1].meta,metaRot:'meta '+brl0(DIAS[DIAS.length-1].meta)+' por dia',toque:(it,i)=>{sel=i;tudo();}});
+  const top=MESES.filter(x=>!x.parcial).slice().sort((a,b)=>b.fat-a.fat).slice(0,5);
+  $('top-tit').textContent='Melhores meses'; $('top-cap').textContent='Últimos 13 meses fechados';
+  $('v-top').innerHTML=top.map((x,i)=>`<li><span class="n">${i+1}. ${nomeMes(x.d)}</span><span class="v">${brl(x.fat)}<small class="${x.fat>=x.meta?'up':'down'}">${pct(x.fat/x.meta*100)} da meta</small></span></li>`).join('');
+}
+
 function custos(){
   const m=MESES[sel];
   document.querySelectorAll('#c-tipo button').forEach(b=>b.classList.toggle('on',b.dataset.t===tipoCusto));
   $('c-tit').textContent=tipoCusto+' por mês';
-  $('c-cap').textContent = '% sobre o faturamento'+(tipoCusto==='CMV'?' · em vermelho acima da meta de '+pct(META_CMV):'')+' · toque num mês';
+  const MT=METAS[tipoCusto];
+  $('c-cap').textContent = NOME_CUSTO[tipoCusto]+' · % sobre as vendas · em vermelho acima da meta de '+pct(MT)+' · toque num mês';
+  $('c-total').innerHTML = `<span>${tipoCusto} de ${nomeMes(m.d)}${m.parcial?' (até hoje)':''}</span><b>${brl0(m[tipoCusto])}</b>`;
   grafBarras('c-graf', MESES.map((x,i)=>{const v=+x.p[tipoCusto]||0;return {v,rot:MES[x.d.getUTCMonth()],sel:i===sel,fraco:x.parcial,
-    cor:tipoCusto==='CMV'&&v>META_CMV?'var(--alerta)':null,tip:`<b>${pct(v)}</b>${nomeMes(x.d)} · ${brl0(x[tipoCusto])}${x.parcial?' (parcial)':''}`};}),
-    {h:200,pct:true,rotulos:7,meta:tipoCusto==='CMV'?META_CMV:undefined,toque:(it,i)=>{sel=i;tudo();}});
+    cor:v>MT?'var(--alerta)':null,tip:`<b>${pct(v)}</b>${nomeMes(x.d)} · ${brl0(x[tipoCusto])}${x.parcial?' (parcial)':''}`};}),
+    {h:200,pct:true,rotulos:7,meta:MT,metaRot:'meta '+pct(MT),toque:(it,i)=>{sel=i;tudo();}});
   // classes
   const k=chave(m.d), ant=[k-1,k-2,k-3], CT=CLS.filter(x=>x.t===tipoCusto);
   $('cls-tit').textContent=tipoCusto+' por classe';
   const nomes=[...new Set(CT.filter(x=>x.k===k||ant.includes(x.k)).map(x=>x.c))];
   const lin=nomes.map(c=>({c,a:CT.filter(x=>x.k===k&&x.c===c).reduce((s,x)=>s+x.v,0),
     b:CT.filter(x=>ant.includes(x.k)&&x.c===c).reduce((s,x)=>s+x.v,0)/3})).filter(x=>x.a>=1||x.b>=1).sort((x,y)=>y.a-x.a);
-  $('cls-cap').textContent=nomeMes(m.d)+(m.parcial?' (parcial)':'')+' · toque numa classe para ver a evolução';
+  $('cls-cap').textContent=nomeMes(m.d)+(m.parcial?' (até hoje)':'')+' · toque numa classe para ver de onde vem o gasto';
   const mx=Math.max(...lin.map(l=>Math.max(l.a,l.b)),1);
   $('c-cls').innerHTML = lin.map(l=>`<div class="cls" data-c="${l.c}"><div class="t"><span>${l.c}</span><span>${brl0(l.a)}</span></div>
     <div class="trilho"><i style="width:${l.a/mx*100}%"></i><em style="left:calc(${l.b/mx*100}% - 1.5px)"></em></div></div>`).join('')||`<div class="nota">Sem gastos de ${tipoCusto} nesse mês.</div>`;
   $('c-cls').querySelectorAll('.cls').forEach(d=>d.onclick=()=>{
-    const c=d.dataset.c; abreFolha(`<div class="rot">${tipoCusto} · ${c}</div><h2 class="tit" style="margin:4px 0 2px">Evolução mês a mês</h2><div class="cap">Gastos da classe em cada mês</div><div id="folha-g"></div>`);
+    const c=d.dataset.c, fs=FORN.filter(x=>x.t===tipoCusto&&x.c===c&&x.k===k).sort((a,b)=>(a.f==='Outros')-(b.f==='Outros')||b.v-a.v);
+    const tot=CT.filter(x=>x.k===k&&x.c===c).reduce((s,x)=>s+x.v,0);
+    abreFolha(`<div class="rot">${tipoCusto} · ${c}</div><div class="big" style="font-size:26px">${brl(tot)}</div><div class="nota">em ${nomeMes(m.d)}${m.parcial?' (até hoje)':''}</div>
+      ${fs.length?`<h2 class="tit forn" style="margin:14px 0 2px">De onde vem o gasto</h2><ul class="lista">${fs.map(x=>`<li><span class="n">${x.f}</span><span class="v">${brl0(x.v)}<small>${tot?pct(x.v/tot*100):''}</small></span></li>`).join('')}</ul>`:''}
+      <h2 class="tit forn" style="margin:14px 0 2px">Mês a mês</h2><div class="cap">Gastos da classe em cada mês</div><div id="folha-g"></div>`);
     grafBarras('folha-g', MESES.map((x,i)=>{const v=CT.filter(y=>y.k===chave(x.d)&&y.c===c).reduce((s,y)=>s+y.v,0);
       return {v,rot:MES[x.d.getUTCMonth()],sel:i===sel,fraco:x.parcial,tip:`<b>${brl(v)}</b>${nomeMes(x.d)}`};}),{h:190,rotulos:7,toque:()=>{}});
   });
   // tabela
   $('c-tab').innerHTML='<tr><th>Mês</th><th>Fat.</th><th>CMV</th><th>CMO</th><th>CF</th><th>CV</th></tr>'+
     MESES.map((x,i)=>({x,i})).reverse().map(({x,i})=>`<tr class="${i===sel?'sel':''}" data-i="${i}" style="cursor:pointer"><td>${MES[x.d.getUTCMonth()]}/${String(x.d.getUTCFullYear()).slice(2)}${x.parcial?'*':''}</td>
-    <td>${compacto(x.fat)}</td><td class="${+x.p.CMV>META_CMV?'alto':''}">${pct(x.p.CMV)}</td><td>${pct(x.p.CMO)}</td><td>${pct(x.p.CF)}</td><td>${pct(x.p.CV)}</td></tr>`).join('');
+    <td>${compacto(x.fat)}</td>${['CMV','CMO','CF','CV'].map(t=>`<td class="${x.p[t]!==''&&x.p[t]!=null?(+x.p[t]>METAS[t]?'alto':'bom'):''}">${pct(x.p[t])}</td>`).join('')}</tr>`).join('');
+  $('tab-cap').textContent='% sobre as vendas · vermelho acima da meta, verde dentro · metas: '+['CMV','CMO','CF','CV'].map(t=>t+' '+pct(METAS[t])).join(', ');
   $('c-tab').querySelectorAll('tr[data-i]').forEach(r=>r.onclick=()=>{sel=+r.dataset.i;tudo();});
 }
 
@@ -521,14 +587,19 @@ function contas(){
   document.querySelectorAll('#k-modo button').forEach(b=>b.classList.toggle('on',b.dataset.k===modoK));
   if(modoK==='contas'){
     const CT=tab('CONTAS_PROX'); let h=`<div class="tot"><span>Total dos próximos 7 dias</span><b>${brl(R['Contas dos próximos 7 dias'])}</b></div>`, ult='';
-    CT.forEach(c=>{const d=data(c['Data']),k=dm(d); if(k!==ult){h+=(ult?'</ul>':'')+`<div class="dia">${SEML[d.getUTCDay()]} ${k}</div><ul class="lista">`;ult=k;}
+    const porDia={}; CT.forEach(c=>{const k=dm(data(c['Data'])); porDia[k]=(porDia[k]||0)+(+c['Valor']||0);});
+    CT.forEach(c=>{const d=data(c['Data']),k=dm(d); if(k!==ult){h+=(ult?'</ul>':'')+`<div class="dia"><span>${SEML[d.getUTCDay()]} ${k}</span><b>${brl(porDia[k])}</b></div><ul class="lista">`;ult=k;}
       const sub=[c['Parcela']?'parcela '+c['Parcela']:'', c['Descrição']&&!String(c['Descrição']).includes(c['Parcela']||'§')?c['Descrição']:''].filter(Boolean).join(' · ');
       h+=`<li><span class="n">${c['Conta']}${c['Parcela']?`<span class="tag parcial">${c['Parcela']}</span>`:''}${c['Obs']&&c['Obs']!=='-'?`<span class="tag">${c['Obs']}</span>`:''}${sub?`<small>${sub}</small>`:''}</span><span class="v">${brl(c['Valor'])}</span></li>`;});
     h+=(ult?'</ul>':'')+`<div class="nota" style="margin-top:14px">Fiado em aberto com fornecedores: <b>${brl(R['Fiado em aberto'])}</b></div>`;
     $('k-lista').innerHTML=h;
   } else {
     const DV=tab('DIVIDAS');
-    $('k-lista').innerHTML=`<div class="tot"><span>Saldo total em aberto</span><b>${brl0(R['Dívidas em aberto'])}</b></div><ul class="lista">`+
+    const soma=k=>DV.reduce((s,x)=>s+(+x[k]||0),0);
+    $('k-lista').innerHTML=`<div class="g3"><div class="mini"><span class="rot">Este mês</span><b>${brl0(soma('A pagar no mês'))}</b><span class="nota">a pagar</span></div>
+      <div class="mini"><span class="rot">12 meses</span><b>${brl0(soma('A pagar em 12 meses'))}</b><span class="nota">a pagar</span></div>
+      <div class="mini"><span class="rot">Geral</span><b>${brl0(R['Dívidas em aberto'])}</b><span class="nota">em aberto</span></div></div>
+      <div class="nota" style="margin:-4px 0 6px">Já pago de dívidas este mês: <b>${brl0(R['Dívidas pagas no mês'])}</b></div><ul class="lista">`+
       DV.map((x,i)=>{const d=data(x['Próxima parcela']);return `<li class="click" data-i="${i}"><span class="n">${x['Dívida']}<small>próxima ${dm(d)}${x['Parcela']?' · parcela '+x['Parcela']:''} · ${brl(x['Valor da parcela'])}</small></span><span class="v">${brl0(x['Em aberto'])}<small>em aberto</small></span></li>`;}).join('')+'</ul>';
     $('k-lista').querySelectorAll('li.click').forEach(li=>li.onclick=()=>{const x=DV[+li.dataset.i],d=data(x['Próxima parcela']);
       const pp=String(x['Parcela']||'').split('/'), n=pp.length===2?(+pp[1]-+pp[0]+1):(x['Valor da parcela']?Math.ceil(x['Em aberto']/x['Valor da parcela']):0);
@@ -539,6 +610,20 @@ function contas(){
         <li><span>Saldo em aberto</span><span class="v">${brl(x['Em aberto'])}</span></li>
         <li><span>Parcelas restantes${x['Parcela']?'':' (aprox.)'}</span><span class="v">${n||'–'}</span></li></ul>`);});
   }
+}
+
+function pendencias(){
+  const raw=(D.PRIVADO||[]), i=raw.findIndex(r=>r&&r[0]==='PENDÊNCIA');
+  const L=i<0?[]:raw.slice(i+1).filter(r=>r&&r[0]).map(r=>({t:r[0],s:String(r[1]||'Pendente'),q:r[2]||'',d:r[3]||'',a:r[4]||'',o:r[5]||''}));
+  document.querySelectorAll('#p-modo button').forEach(b=>b.classList.toggle('on',b.dataset.p===modoP));
+  const ab=L.filter(x=>!/feito/i.test(x.s)), fe=L.filter(x=>/feito/i.test(x.s));
+  const ord={fazendo:0,pendente:1};
+  const lista=modoP==='Feito'?fe:ab.sort((a,b)=>(ord[a.s.toLowerCase()]??2)-(ord[b.s.toLowerCase()]??2));
+  const dt=v=>typeof v==='number'?dm(data(v)):String(v||'');
+  $('p-cap').textContent = L.length ? `${ab.filter(x=>/fazendo/i.test(x.s)).length} sendo feitas · ${ab.filter(x=>!/fazendo/i.test(x.s)).length} pendentes · ${fe.length} feitas · tirado do grupo dos sócios` : '';
+  $('p-lista').innerHTML = lista.length ? '<ul class="lista">'+lista.map(x=>`<li><span class="n">${x.t}<small>${[x.q,x.d?'desde '+dt(x.d):'',x.o].filter(Boolean).join(' · ')}</small></span>
+    <span class="tag ${/fazendo/i.test(x.s)?'parcial':''}" style="flex:none">${x.s}</span></li>`).join('')+'</ul>'
+    : `<div class="nota">${L.length?'Nada aqui.':'A lista ainda está vazia. Ela é atualizada às 7h e às 18h com o que foi conversado no grupo dos sócios.'}</div>`;
 }
 
 function caixa(){
@@ -557,13 +642,13 @@ function caixa(){
   $('x-sair').onclick = () => { localStorage.removeItem(CHAVE+':pin'); localStorage.removeItem(CHAVE+':dados'); location.reload(); };
 }
 
-const TIT={resumo:'Resumo',vendas:'Vendas',custos:'Custos',contas:'Contas',caixa:'Caixa'};
+const TIT={resumo:'Resumo',vendas:'Vendas',custos:'Custos',contas:'Contas',caixa:'Caixa',pendencias:'Pendências'};
 function troca(t){ aba=t; document.querySelectorAll('.tela').forEach(x=>x.classList.toggle('on',x.id==='t-'+t));
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
-  $('tela-tit').textContent=TIT[t]; $('meses').style.display=$('comp').style.display=(t==='contas'||t==='caixa'?'none':'');
+  $('tela-tit').textContent=TIT[t]; $('meses').style.display=$('comp').style.display=(t==='contas'||t==='caixa'||t==='pendencias'?'none':'');
   if(t!=='resumo') $('comp').style.display='none';
   scrollTo({top:0}); desenha(); }
-function desenha(){ ({resumo,vendas,custos,contas,caixa:typeof caixa==='function'?caixa:()=>{}})[aba](); }
+function desenha(){ ({resumo,vendas,custos,contas,caixa,pendencias})[aba](); }
 function tudo(){ chips(); desenha(); }
 
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>troca(b.dataset.t));
@@ -571,6 +656,7 @@ document.querySelectorAll('#comp button').forEach(b=>b.onclick=()=>{comp=b.datas
 document.querySelectorAll('#v-modo button').forEach(b=>b.onclick=()=>{modoV=b.dataset.m;vendas();});
 document.querySelectorAll('#c-tipo button').forEach(b=>b.onclick=()=>{tipoCusto=b.dataset.t;custos();});
 document.querySelectorAll('#k-modo button').forEach(b=>b.onclick=()=>{modoK=b.dataset.k;contas();});
+document.querySelectorAll('#p-modo button').forEach(b=>b.onclick=()=>{modoP=b.dataset.p;pendencias();});
 if(atual) { const t='atualizado '+dm(atual)+' '+atual.toISOString().slice(11,16); $('atual').textContent=t; $('rodape').textContent='Dados da planilha do restaurante · '+t; }
 tudo();
 let rt; addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(desenha,150)});
