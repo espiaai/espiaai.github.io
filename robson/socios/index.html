@@ -42,6 +42,9 @@ body{color:var(--tinta);font-family:Inter,system-ui,sans-serif;font-feature-sett
 .seg button.on{background:var(--creme);color:var(--azul);opacity:1}
 .seg.claro{background:var(--creme);margin:0 0 12px}
 .seg.claro button{color:var(--tinta-2)}
+.filtros{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px;scrollbar-width:none}
+.chip.claro{border-color:var(--linha,#e3dfcc);color:var(--tinta-2);background:var(--card);padding:6px 11px;font-size:12.5px}
+.chip.claro.on{background:var(--azul);border-color:var(--azul);color:var(--creme)}
 .seg.claro button.on{background:var(--card);color:var(--azul);box-shadow:0 1px 3px rgba(16,61,102,.12)}
 /* conteúdo */
 main{padding:14px 14px 10px;display:grid;gap:12px}
@@ -250,7 +253,7 @@ nav button.on::after{content:"";width:18px;height:3px;border-radius:2px;backgrou
     <div class="tela" id="t-contas">
       <section class="card">
         <div class="seg claro" id="k-modo"><button data-k="hoje" class="on">Hoje</button><button data-k="sete">7 dias</button><button data-k="contas">30 dias</button><button data-k="dividas">Dívidas</button></div>
-        <div id="k-lista"></div>
+        <div class="filtros" id="k-filtro"></div><div id="k-lista"></div>
       </section>
     </div>
     <!-- CAIXA (só perfil com PIN) -->
@@ -270,7 +273,7 @@ nav button.on::after{content:"";width:18px;height:3px;border-radius:2px;backgrou
       </section>
       <section class="card">
         <div class="seg claro" id="g-modo"><button data-g="fin" class="on">Resultado final</button><button data-g="op">Só operacional</button></div>
-        <h2 class="tit">Resultado mês a mês</h2><div class="cap" id="d-graf-cap">Quanto sobrou (verde) ou faltou (vermelho) no caixa em cada mês · toque num mês</div>
+        <h2 class="tit" id="d-graf-tit">Resultado mês a mês</h2><div class="cap" id="d-graf-cap">Quanto sobrou (verde) ou faltou (vermelho) no caixa em cada mês · toque num mês</div>
         <div id="d-graf"></div>
       </section>
       <section class="card" style="text-align:center">
@@ -460,7 +463,7 @@ METAS.INV = null;
 const atual = R['Atualizado em']!=null ? data(R['Atualizado em']) : null;
 const nomeMes = d => MESL[d.getUTCMonth()]+(d.getUTCFullYear()!==MESES[MESES.length-1].d.getUTCFullYear()?' '+d.getUTCFullYear():'');
 
-let sel = MESES.length-1, comp='ant', aba='resumo', tipoCusto='CMV', modoV='dias', modoK='hoje', modoP='aberto', modoD='ano', modoG='fin';
+let sel = MESES.length-1, comp='ant', aba='resumo', tipoCusto='CMV', modoV='dias', modoK='hoje', modoP='aberto', modoD='ano', modoG='fin', filtK='';
 
 function mesComp(i){ const k=chave(MESES[i].d)-(comp==='ano'?12:1); return MESES.find(m=>chave(m.d)===k)||null; }
 function diasDoMes(m){ const k=chave(m.d); return DIAS.filter(x=>chave(x.d)===k); }
@@ -514,7 +517,12 @@ function resumo(){
     return `<div class="card tile" data-t="${t}"><div class="rot">${t}</div>
       <div class="v ${alto?'alto':'ok'}">${pct(v)}</div>
       <div class="nota">${brl0(rs)} · ${trinta?'30 dias':MES[fech.d.getUTCMonth()]}<br><span class="${alto?'down':'up'}">meta até ${pct(METAS[t])}</span></div>
-      <div class="nota neu" style="font-size:11px;margin-top:3px">${NOME_CUSTO[t]}</div></div>`;}).join('');
+      <div class="nota neu" style="font-size:11px;margin-top:3px">${NOME_CUSTO[t]}</div></div>`;}).join('')
+    + (()=>{ const trinta=m.parcial&&R['Reforma % 30 dias']!=null&&R['Reforma % 30 dias']!=='';
+      const v=trinta?+R['Reforma % 30 dias']:(fech?fech.p.INV:null), rs=trinta?+R['Reforma 30 dias']:(fech?fech.INV:0);
+      return `<div class="card tile" data-t="INV"><div class="rot">Reforma</div><div class="v">${pct(v)}</div>
+      <div class="nota">${brl0(rs)} · ${trinta?'30 dias':MES[fech.d.getUTCMonth()]}<br><span class="neu">sem meta</span></div>
+      <div class="nota neu" style="font-size:11px;margin-top:3px">reforma e equipamentos</div></div>`; })();
   $('r-custos').querySelectorAll('.tile').forEach(t=>t.onclick=()=>{tipoCusto=t.dataset.t; troca('custos');});
   grafBarras('r-graf', diasDoMes(m).map(x=>({v:x.v,meta:x.meta,cor:x.v>=x.meta?'var(--ok)':'var(--alerta)',fraco:+x.d===+HOJE,rot:String(x.d.getUTCDate()),rotl:SEML[x.d.getUTCDay()]+', '+dm(x.d),
     tip:`<b>${brl(x.v)}</b>${SEM[x.d.getUTCDay()]} ${dm(x.d)} · meta ${brl0(x.meta)}`,
@@ -530,10 +538,12 @@ function medias(){
   for(let k=1;k<=12;k++){ const a=new Date(seg0.getTime()-7*k*864e5), b=new Date(a.getTime()+6*864e5); sems.push(DIAS.filter(x=>x.d>=a&&x.d<b).reduce((s,x)=>s+x.v,0)); }
   const med4=sems.slice(0,4).reduce((s,v)=>s+v,0)/4, boas=sems.filter(v=>v>=metaSem).length;
   const d30=DIAS.filter(x=>x.d>new Date(HOJE.getTime()-30*864e5)&&x.v>0), medD=d30.length?d30.reduce((s,x)=>s+x.v,0)/d30.length:0;
+  const semA=DIAS.filter(x=>x.d>=seg0&&x.d<=HOJE), vSA=semA.reduce((s,x)=>s+x.v,0), dSA=semA.filter(x=>x.v>0).length, espSA=ultD.meta*dSA;
+  const dia=[...DIAS].reverse().find(x=>x.v>0&&x.d<=HOJE)||ultD, ehHoje=+dia.d===+HOJE;
   $('v-medias').innerHTML=`<div class="mini"><span class="rot">Semana boa</span><b class="meta">${brl0(metaSem)}</b><span class="nota">ou mais</span></div>
-    <div class="mini"><span class="rot">Sua semana</span><b class="${med4>=metaSem?'up':'down'}">${brl0(med4)}</b><span class="nota">média hoje</span></div>
-    <div class="mini"><span class="rot">Seu dia</span><b class="${medD>=ultD.meta?'up':'down'}">${brl0(medD)}</b><span class="nota">média hoje</span></div>`;
-  $('v-medias-n').innerHTML=`<b>Semana boa</b> = bater a meta: 6 dias × ${brl0(ultD.meta)} (meta do dia). <b>Sua semana</b> = média das 4 últimas semanas fechadas; <b>seu dia</b> = média por dia aberto nos últimos 30 dias. Nas últimas 12 semanas, <b>${boas}</b> foram boas.`;
+    <div class="mini"><span class="rot">Semana atual</span><b class="${vSA>=espSA?'up':'down'}">${brl0(vSA)}</b><span class="nota">${dSA} dia${dSA===1?'':'s'} · esperado ${brl0(espSA)}</span></div>
+    <div class="mini"><span class="rot">${ehHoje?'Hoje':'Último dia'}</span><b class="${dia.v>=dia.meta?'up':'down'}">${brl0(dia.v)}</b><span class="nota">${ehHoje?'até agora':SEML[dia.d.getUTCDay()]+' '+dm(dia.d)} · meta ${brl0(dia.meta)}</span></div>`;
+  $('v-medias-n').innerHTML=`<b>Semana boa</b> = bater a meta: 6 dias × ${brl0(ultD.meta)} (meta do dia). <b>Semana atual</b> = vendas de segunda até hoje, comparadas com a meta dos dias já abertos. Média das 4 últimas semanas: <b>${brl0(med4)}</b>; média por dia nos últimos 30 dias: <b>${brl0(medD)}</b>. Nas últimas 12 semanas, <b>${boas}</b> foram boas.`;
 }
 function vendas(){
   const m=MESES[sel]; medias();
@@ -607,8 +617,8 @@ function custos(){
     const vp=usa30?+v30:(m.p[tipoCusto]===''||m.p[tipoCusto]==null?null:+m.p[tipoCusto]), vr=usa30?+R[tipoCusto+' 30 dias']:m[tipoCusto];
     const rotA=usa30?'Últimos 30 dias':'Em '+MESL[m.d.getUTCMonth()];
     if(MT==null) como('c-como',rotA,brl0(vr),pct(vp)+' das vendas','Média 12 meses',pct(mediaP),'sem meta · fora do CF',null);
-    else como('c-como',rotA,brl0(vr),pct(vp)+' das vendas','Meta','até '+pct(MT),m.fat?'= '+brl0(MT/100*(usa30?+R['Vendas 30 dias']:m.fat))+(usa30?' em 30 dias':' no mês'):'',vp!=null?vp<=MT:null); }
-  $('c-total').innerHTML = `<span>${NT} de ${nomeMes(m.d)}${m.parcial?' (até hoje)':''}</span><b>${brl0(m[tipoCusto])}${m.fat?' · '+pct(m[tipoCusto]/m.fat*100):''}</b>`;
+    else como('c-como',rotA,brl0(vr),`<b class="${vp!=null&&vp>MT?'down':'up'}">${pct(vp)}</b> das vendas`,'Meta','até '+pct(MT),m.fat?'= '+brl0(MT/100*(usa30?+R['Vendas 30 dias']:m.fat))+(usa30?' em 30 dias':' no mês'):'',vp!=null?vp<=MT:null); }
+  $('c-total').innerHTML = `<span>${NT} de ${nomeMes(m.d)}${m.parcial?' (até hoje)':''}</span><b>${brl0(m[tipoCusto])}${m.fat?` · <span class="${MT!=null?(m[tipoCusto]/m.fat*100>MT?'down':'up'):''}">${pct(m[tipoCusto]/m.fat*100)}</span>`:''}</b>`;
   grafBarras('c-graf', MESES.map((x,i)=>{const v=+x.p[tipoCusto]||0;return {v,rot:MES[x.d.getUTCMonth()],sel:i===sel,fraco:x.parcial,
     cor:MT!=null&&v>MT?'var(--alerta)':(MT!=null?'var(--ok)':null),tip:`<b>${pct(v)}</b>${nomeMes(x.d)} · ${brl0(x[tipoCusto])}${x.parcial?' (parcial)':''}`};}),
     Object.assign({h:200,pct:true,rotulos:7,toque:(it,i)=>{sel=i;tudo();}}, MT!=null?{meta:MT,metaRot:'meta '+pct(MT)}:{meta:mediaP,metaRot:'média '+pct(mediaP)}));
@@ -627,7 +637,9 @@ function custos(){
     const c=d.dataset.c, fs=FORN.filter(x=>x.t===tipoCusto&&x.c===c&&x.k===k).sort((a,b)=>(a.f==='Outros')-(b.f==='Outros')||b.v-a.v);
     const its=ITENS.filter(x=>x.t===tipoCusto&&x.c===c&&x.k===k).sort((a,b)=>b.v-a.v);
     const tot=CT.filter(x=>x.k===k&&x.c===c).reduce((s,x)=>s+x.v,0), somaIts=its.reduce((s,x)=>s+x.v,0);
-    const listaIts = its.length ? `<h2 class="tit forn" style="margin:14px 0 2px">O que foi gasto</h2><div class="cap">Fornecedor e descrição dos lançamentos, somados</div><ul class="lista">${its.map(x=>`<li><span class="n">${x.f}<small>${x.det==='—'?'sem descrição':x.det}</small></span><span class="v">${brl0(x.v)}<small>${tot?pct(x.v/tot*100):''}</small></span></li>`).join('')}${tot-somaIts>=1?`<li><span class="n neu">Outros lançamentos menores</span><span class="v">${brl0(tot-somaIts)}</span></li>`:''}</ul>`
+    const gr={}; its.forEach(x=>{const g=gr[x.f]=gr[x.f]||{f:x.f,v:0,d:[]}; g.v+=x.v; if(x.det&&x.det!=='—') g.d.push(x.det);});
+    const grp=Object.values(gr).sort((a,b)=>b.v-a.v);
+    const listaIts = its.length ? `<h2 class="tit forn" style="margin:14px 0 2px">O que foi gasto</h2><div class="cap">Lançamentos do mesmo fornecedor somados</div><ul class="lista">${grp.map(x=>`<li><span class="n">${x.f}<small>${x.d.length?x.d.slice(0,4).join(' · ')+(x.d.length>4?` · +${x.d.length-4}`:''):'sem descrição'}</small></span><span class="v">${brl0(x.v)}<small>${tot?pct(x.v/tot*100):''}</small></span></li>`).join('')}${tot-somaIts>=1?`<li><span class="n neu">Outros lançamentos menores</span><span class="v">${brl0(tot-somaIts)}</span></li>`:''}</ul>`
       : (fs.length?`<h2 class="tit forn" style="margin:14px 0 2px">De onde vem o gasto</h2><ul class="lista">${fs.map(x=>`<li><span class="n">${x.f}</span><span class="v">${brl0(x.v)}<small>${tot?pct(x.v/tot*100):''}</small></span></li>`).join('')}</ul>`:'<div class="nota" style="margin-top:10px">Detalhe só dos últimos 4 meses.</div>');
     abreFolha(`<div class="rot">${tipoCusto} · ${c}</div><div class="big" style="font-size:26px">${brl(tot)}</div><div class="nota">em ${nomeMes(m.d)}${m.parcial?' (até hoje)':''}</div>
       ${listaIts}
@@ -658,11 +670,24 @@ function custos(){
   $('an-txt').innerHTML=fr.join('');
 }
 
+const IND=[['','Todas'],['CMV','CMV'],['CMO','CMO'],['CF','CF'],['CV','CV'],['INV','Reforma'],['DIVIDA','Dívidas'],['PL','Sócios']];
+function filtroK(lista){
+  const tem=new Set(lista.map(c=>c['Tipo']||'')); if(filtK&&!tem.has(filtK)) filtK='';
+  $('k-filtro').innerHTML=IND.filter(([k])=>!k||tem.has(k)).map(([k,n])=>{const t=lista.filter(c=>!k||c['Tipo']===k).reduce((s2,c)=>s2+(+c['Valor']||0),0);
+    return `<button class="chip claro${k===filtK?' on':''}" data-f="${k}">${n}${k?`<small>${brl0(t)}</small>`:''}</button>`;}).join('');
+  $('k-filtro').querySelectorAll('button').forEach(b=>b.onclick=()=>{filtK=b.dataset.f;contas();});
+  return lista.filter(c=>!filtK||c['Tipo']===filtK); }
+function parcMes(x,d){   // valor da parcela deste mês no lugar do em aberto (Pedro 04/12)
+  const falta=+x['A pagar no mês']||0, pago=+x['Pago no mês']||0;
+  if(falta>0) return `<span class="v">${brl0(falta)}<small class="down">${d<HOJE?'atrasada':'dia '+String(d.getUTCDate()).padStart(2,'0')}</small></span>`;
+  if(pago>0) return `<span class="v">${brl0(pago)}<small class="up">paga ✓</small></span>`;
+  return `<span class="v neu">–<small>nada este mês</small></span>`; }
 function contas(){
   document.querySelectorAll('#k-modo button').forEach(b=>b.classList.toggle('on',b.dataset.k===modoK));
+  $('k-filtro').style.display=modoK==='dividas'?'none':'';
   if(modoK==='hoje'){
     const todas=tab('CONTAS_PROX').filter(c=>+c['Valor']);
-    const H=todas.filter(c=>c['Obs']==='atrasada'||+data(c['Data'])===+HOJE);
+    const H=filtroK(todas.filter(c=>c['Obs']==='atrasada'||+data(c['Data'])===+HOJE));
     const falta=H.filter(c=>c['Obs']!=='paga'), pagas=H.filter(c=>c['Obs']==='paga'), tf=falta.reduce((s,c)=>s+(+c['Valor']||0),0), tp=pagas.reduce((s,c)=>s+(+c['Valor']||0),0);
     const item=c=>{const st=c['Obs']==='paga'?'<span class="tag ok">paga</span>':c['Obs']==='atrasada'?`<span class="tag ruim">atrasada ${dm(data(c['Data']))}</span>`:'<span class="tag ruim">falta pagar</span>';
       const sub=[c['Parcela']?'parcela '+c['Parcela']:'', c['Descrição']||''].filter(Boolean).join(' · ');
@@ -674,9 +699,9 @@ function contas(){
       <div class="nota" style="margin-top:14px">Conta paga pelo Sicoob só vira <b>paga</b> depois de autorizada no app do banco e lida no extrato (de hora em hora). Se continuar em "falta pagar", falta autorizar.</div>`;
   } else if(modoK!=='dividas'){
     const todas=tab('CONTAS_PROX').filter(c=>+c['Valor']&&c['Obs']!=='paga'&&c['Obs']!=='atrasada');
-    const lim=new Date(HOJE.getTime()+7*864e5), CT=modoK==='sete'?todas.filter(c=>data(c['Data'])<=lim):todas;
+    const lim=new Date(HOJE.getTime()+7*864e5), CT=filtroK(modoK==='sete'?todas.filter(c=>data(c['Data'])<=lim):todas);
     const total=CT.reduce((s,c)=>s+(+c['Valor']||0),0);
-    let h=`<div class="tot"><span>Total dos próximos ${modoK==='sete'?7:30} dias</span><b>${brl(total)}</b></div>`, ult='';
+    let h=`<div class="tot"><span>${filtK?(IND.find(x=>x[0]===filtK)||[])[1]+' · ':''}Total dos próximos ${modoK==='sete'?7:30} dias</span><b>${brl(total)}</b></div>`, ult='';
     const porDia={}; CT.forEach(c=>{const k=dm(data(c['Data'])); porDia[k]=(porDia[k]||0)+(+c['Valor']||0);});
     CT.forEach(c=>{const d=data(c['Data']),k=dm(d); if(k!==ult){h+=(ult?'</ul>':'')+`<div class="dia"><span>${SEML[d.getUTCDay()]} ${k}</span><b>${brl(porDia[k])}</b></div><ul class="lista">`;ult=k;}
       const sub=[c['Parcela']?'parcela '+c['Parcela']:'', c['Descrição']&&!String(c['Descrição']).includes(c['Parcela']||'§')?c['Descrição']:''].filter(Boolean).join(' · ');
@@ -693,8 +718,8 @@ function contas(){
       <div class="rot" style="margin-bottom:6px">Já pago</div><div class="g3"><div class="mini"><span class="rot">Este mês</span><b>${brl0(R['Dívidas pagas no mês (caixa)'])}</b></div>
       <div class="mini"><span class="rot">12 meses</span><b>${brl0(R['Dívidas pagas em 12 meses'])}</b></div>
       <div class="mini"><span class="rot">Até hoje</span><b>${brl0(R['Dívidas pagas até hoje'])}</b></div></div>
-      <div class="cap" style="margin:0 0 4px">Toque numa dívida para ver o que já foi pago</div><ul class="lista">`+
-      DV.map((x,i)=>{const d=data(x['Próxima parcela']), est=x['Obs']==='estimativa';return `<li class="click" data-i="${i}"><span class="n">${x['Dívida']}${est?'<span class="tag parcial">estimativa</span>':''}<small>${est?'previsão '+MESL[d.getUTCMonth()]+' de '+d.getUTCFullYear():'próxima '+dmy(d)}${x['Parcela']?' · parcela '+x['Parcela']:''} · ${brl(x['Valor da parcela'])}</small></span><span class="v">${brl0(x['Em aberto'])}<small>em aberto</small></span></li>`;}).join('')+'</ul>';
+      <div class="cap" style="margin:0 0 4px">Valor = parcela deste mês · toque numa dívida para ver o em aberto e o que já foi pago</div><ul class="lista">`+
+      DV.map((x,i)=>{const d=data(x['Próxima parcela']), est=x['Obs']==='estimativa';return `<li class="click" data-i="${i}"><span class="n">${x['Dívida']}${est?'<span class="tag parcial">estimativa</span>':''}<small>${est?'previsão '+MESL[d.getUTCMonth()]+' de '+d.getUTCFullYear():'próxima '+dmy(d)}${x['Parcela']?' · parcela '+x['Parcela']:''} · ${brl(x['Valor da parcela'])}</small></span>${parcMes(x,d)}</li>`;}).join('')+'</ul>';
     $('k-lista').querySelectorAll('li.click').forEach(li=>li.onclick=()=>{const x=DV[+li.dataset.i],d=data(x['Próxima parcela']), est=x['Obs']==='estimativa';
       const pp=String(x['Parcela']||'').split('/'), n=pp.length===2?(+pp[1]-+pp[0]+1):(x['Valor da parcela']?Math.ceil(x['Em aberto']/x['Valor da parcela']):0);
       abreFolha(`<div class="rot">Dívida</div><h2 class="tit" style="margin:4px 0 10px">${x['Dívida']}</h2>
@@ -764,12 +789,14 @@ function grafSinal(alvo, itens, toqueFn){
     hit.addEventListener('click',()=>toqueFn&&toqueFn(it,i)); });
   el('text',{x:W-m.r,y:10,'text-anchor':'end',class:'val'},s).textContent='valores em R$ mil';
 }
+function hora(v){ if(typeof v!=='number') return String(v).slice(8,10)+'/'+String(v).slice(5,7)+' '+String(v).slice(11,16);
+  const mi=Math.round(v%1*1440); return dm(data(v))+' '+String(Math.floor(mi/60)).padStart(2,'0')+':'+String(mi%60).padStart(2,'0'); }
 function caixa(){
   const P = tab('PRIVADO')[0] || {}, tot=+P['Saldo total']||0;
   $('x-saldo').textContent = brl(tot); $('x-saldo').className='big '+(tot>=0?'up':'down');
   $('x-bancos').innerHTML = [['Sicoob','Saldo Sicoob'],['Santander','Saldo Santander'],['Aplicado','Saldo aplicado Santander']].map(([n,k])=>
     `<div class="mini"><span class="rot">${n}</span><b class="${P[k]==null||P[k]===''?'':(+P[k]>=0?'up':'down')}">${P[k]==null||P[k]===''?'–':brl0(P[k])}</b></div>`).join('');
-  const da=P['Data aplicação']; $('x-saldo-n').textContent = 'Contas: última leitura dos extratos (de hora em hora, 6h às 22h) · aplicado: valor informado'+(da?' em '+(typeof da==='number'?dm(data(da)):String(da).slice(0,5)):'')+' (o banco não manda o rendimento)';
+  const da=P['Data aplicação']; $('x-saldo-n').textContent = 'Última leitura dos bancos (de hora em hora, 6h às 22h) · aplicado = ContaMax do Santander, valor que o banco manda'+(da?' ('+hora(da)+')':'');
   const L=DRE(); document.querySelectorAll('#d-modo button').forEach(b=>b.classList.toggle('on',b.dataset.d===modoD));
   if(L.length){
     const k=chave(MESES[sel].d), i=Math.max(0,L.findIndex(x=>chave(x.d)===k)), fech=L.filter(x=>!x.parcial), ult=fech[fech.length-1];
@@ -785,7 +812,7 @@ function caixa(){
     $('d-tit').textContent=tit; $('d-cap').textContent=cap;
     $('d-res').textContent=(r>=0?'Sobrou ':'Faltou ')+brl0(Math.abs(r)); $('d-res').className='big '+(r>=0?'up':'down');
     $('d-res-n').innerHTML=`no caixa, depois de tudo · operacional <b class="${o.op>=0?'up':'down'}">${sinal(o.op)}</b>`+(nm>1?` · por mês: ${sinal(o.fin/nm)}`:'');
-    $('d-lista').innerHTML=linhasDre(o,1); $('d-analise').innerHTML=analise(o,nm)+(modoD==='tudo'?'<p>'+lst.map(x=>`${x.a}${x.parcial?' (até hoje)':''}: <b class="${x.fin>=0?'up':'down'}">${sinal(x.fin)}</b>`).join(' · ')+'</p>':'');
+    $('d-lista').innerHTML=linhasDre(o,1); $('d-analise').innerHTML=analise(o,nm);
     $('d-ret').onclick=()=>{ const RT=bloco('RETIRADA').map(x=>({d:data(x.RETIRADA),f:x.fornecedor,ds:x.descricao,v:+x.valor||0})), g={};
       RT.forEach(x=>{const kk=chave(x.d);(g[kk]=g[kk]||[]).push(x);});
       abreFolha('<div class="rot">Retiradas dos sócios</div><h2 class="tit" style="margin:4px 0 6px">O que saiu para os sócios</h2><div class="cap">Plano de saúde do Pedro, Laura e Maria Helena, contas pessoais e retiradas · 4 meses</div>'+
@@ -795,7 +822,12 @@ function caixa(){
     document.querySelectorAll('#g-modo button').forEach(b=>b.classList.toggle('on',b.dataset.g===modoG));
     const posO=fech.filter(x=>x.op>=0).length;
     $('d-graf-cap').textContent=modoG==='op'?`Só a operação: vendas menos mercadoria, pessoal, fixos e variáveis (sem reforma, dívidas e retiradas) · ${posO} de ${fech.length} meses positivos`:`Sobrou (verde) ou faltou (vermelho) no caixa, depois de tudo · ${pos} de ${fech.length} meses fechados sobraram · toque num mês`;
-    grafSinal('d-graf', L.map((x,j)=>({v:modoG==='op'?x.op:x.fin,rot:MES[x.d.getUTCMonth()],fraco:x.parcial,sel:modoD==='mes'&&j===i})), (it,j)=>{ const kk=chave(L[j].d), mi=MESES.findIndex(mm=>chave(mm.d)===kk); if(mi>=0){sel=mi; modoD='mes'; tudo();} });
+    $('d-graf-tit').textContent=modoD==='tudo'?'Resultado por ano':'Resultado mês a mês';
+    if(modoD==='tudo'){ const vv=x=>modoG==='op'?x.op:x.fin, tt=ANOS.reduce((s2,x)=>s2+vv(x),0);
+      $('d-graf-cap').textContent=(modoG==='op'?'Só a operação (sem reforma, dívidas e retiradas)':'Sobrou (verde) ou faltou (vermelho) no caixa, depois de tudo')+' · cada barra é um ano · a última é o total';
+      grafSinal('d-graf', ANOS.map(x=>({v:vv(x),rot:x.parcial?x.a+'*':String(x.a),fraco:x.parcial})).concat([{v:tt,rot:'Total',sel:true}]), ()=>{});
+      $('d-graf').insertAdjacentHTML('beforeend','<div class="nota" style="margin-top:4px">* ano em andamento, até hoje</div>'); }
+    else grafSinal('d-graf', L.map((x,j)=>({v:modoG==='op'?x.op:x.fin,rot:MES[x.d.getUTCMonth()],fraco:x.parcial,sel:modoD==='mes'&&j===i})), (it,j)=>{ const kk=chave(L[j].d), mi=MESES.findIndex(mm=>chave(mm.d)===kk); if(mi>=0){sel=mi; modoD='mes'; tudo();} });
   }
   $('x-sair').onclick = () => { localStorage.removeItem(CHAVE+':pin'); localStorage.removeItem(CHAVE+':dados'); location.reload(); };
 }
