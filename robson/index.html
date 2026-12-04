@@ -789,14 +789,14 @@ function grafSinal(alvo, itens, toqueFn){
     hit.addEventListener('click',()=>toqueFn&&toqueFn(it,i)); });
   el('text',{x:W-m.r,y:10,'text-anchor':'end',class:'val'},s).textContent='valores em R$ mil';
 }
-function hora(v){ if(typeof v!=='number') return String(v).slice(8,10)+'/'+String(v).slice(5,7)+' '+String(v).slice(11,16);
+function hora(v){ if(typeof v==='string'&&/^\d\d\/\d\d/.test(v)) return v.slice(0,5); if(typeof v!=='number') return String(v).slice(8,10)+'/'+String(v).slice(5,7)+' '+String(v).slice(11,16);
   const mi=Math.round(v%1*1440); return dm(data(v))+' '+String(Math.floor(mi/60)).padStart(2,'0')+':'+String(mi%60).padStart(2,'0'); }
 function caixa(){
   const P = tab('PRIVADO')[0] || {}, tot=+P['Saldo total']||0;
   $('x-saldo').textContent = brl(tot); $('x-saldo').className='big '+(tot>=0?'up':'down');
   $('x-bancos').innerHTML = [['Sicoob','Saldo Sicoob'],['Santander','Saldo Santander'],['Aplicado','Saldo aplicado Santander']].map(([n,k])=>
     `<div class="mini"><span class="rot">${n}</span><b class="${P[k]==null||P[k]===''?'':(+P[k]>=0?'up':'down')}">${P[k]==null||P[k]===''?'–':brl0(P[k])}</b></div>`).join('');
-  const da=P['Data aplicação']; $('x-saldo-n').textContent = 'Última leitura dos bancos (de hora em hora, 6h às 22h) · aplicado = ContaMax do Santander, valor que o banco manda'+(da?' ('+hora(da)+')':'');
+  const da=P['Data aplicação']; $('x-saldo-n').textContent = 'Última leitura dos bancos (de hora em hora, 6h às 22h) · Santander já inclui a ContaMax · aplicado = CDB DI (saldo bruto, conferido no internet banking'+(da?' em '+hora(da).slice(0,5):'')+')';
   const L=DRE(); document.querySelectorAll('#d-modo button').forEach(b=>b.classList.toggle('on',b.dataset.d===modoD));
   if(L.length){
     const k=chave(MESES[sel].d), i=Math.max(0,L.findIndex(x=>chave(x.d)===k)), fech=L.filter(x=>!x.parcial), ult=fech[fech.length-1];
