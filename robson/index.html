@@ -845,7 +845,7 @@ function contas(){
     const H=filtroK(todas.filter(c=>c['Obs']==='atrasada'||+data(c['Data'])===+HOJE));
     const falta=H.filter(c=>c['Obs']!=='paga'), pagas=H.filter(c=>c['Obs']==='paga'), tf=falta.reduce((s,c)=>s+(+c['Valor']||0),0), tp=pagas.reduce((s,c)=>s+(+c['Valor']||0),0);
     const item=c=>{const st=c['Obs']==='paga'?'<span class="tag ok">paga</span>':c['Obs']==='atrasada'?`<span class="tag ruim">atrasada ${dm(data(c['Data']))}</span>`:'<span class="tag ruim">falta pagar</span>';
-      const sub=[c['Parcela']?'parcela '+c['Parcela']:'', c['Descrição']||''].filter(Boolean).join(' · ');
+      const sub=[c['Forma']||'', c['Parcela']?'parcela '+c['Parcela']:'', c['Descrição']||''].filter(Boolean).join(' · ');   // forma de pagamento pequena (Pedro 07/12)
       return `<li><span class="n">${c['Conta']}${sub?`<small>${sub}</small>`:''}</span><span class="v">${brl(c['Valor'])}<small>${st}</small></span></li>`;};
     $('k-lista').innerHTML=`<div class="g2" style="margin-bottom:10px"><div class="mini"><span class="rot">Falta pagar</span><b class="${tf?'down':'up'}">${brl0(tf)}</b><span class="nota">${falta.length} conta${falta.length===1?'':'s'}</span></div>
       <div class="mini"><span class="rot">Já pago hoje</span><b class="up">${brl0(tp)}</b><span class="nota">${pagas.length} conta${pagas.length===1?'':'s'}</span></div></div>
@@ -859,7 +859,7 @@ function contas(){
     let h=`<div class="tot"><span>${filtK?(IND.find(x=>x[0]===filtK)||[])[1]+' · ':''}Total dos próximos ${modoK==='sete'?7:30} dias</span><b>${brl(total)}</b></div>`, ult='';
     const porDia={}; CT.forEach(c=>{const k=dm(data(c['Data'])); porDia[k]=(porDia[k]||0)+(+c['Valor']||0);});
     CT.forEach(c=>{const d=data(c['Data']),k=dm(d); if(k!==ult){h+=(ult?'</ul>':'')+`<div class="dia"><span>${SEML[d.getUTCDay()]} ${k}</span><b>${brl(porDia[k])}</b></div><ul class="lista">`;ult=k;}
-      const sub=[c['Parcela']?'parcela '+c['Parcela']:'', c['Descrição']&&!String(c['Descrição']).includes(c['Parcela']||'§')?c['Descrição']:''].filter(Boolean).join(' · ');
+      const sub=[c['Forma']||'', c['Parcela']?'parcela '+c['Parcela']:'', c['Descrição']&&!String(c['Descrição']).includes(c['Parcela']||'§')?c['Descrição']:''].filter(Boolean).join(' · ');
       h+=`<li><span class="n">${c['Conta']}${c['Parcela']?`<span class="tag parcial">${c['Parcela']}</span>`:''}${c['Obs']&&c['Obs']!=='-'?`<span class="tag">${c['Obs']}</span>`:''}${sub?`<small>${sub}</small>`:''}</span><span class="v">${brl(c['Valor'])}</span></li>`;});
     h+=(ult?'</ul>':'<div class="nota" style="margin-top:12px">Nenhuma conta nesse período.</div>');
     h+=`<div class="nota" style="margin-top:14px">"a confirmar" = conta que se repete todo mês, com o último valor pago. Fiado em aberto com fornecedores: <b>${brl(R['Fiado em aberto'])}</b></div>`;
