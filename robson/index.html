@@ -620,7 +620,7 @@ METAS.INV = null;
 const atual = R['Atualizado em']!=null ? data(R['Atualizado em']) : null;
 const nomeMes = d => MESL[d.getUTCMonth()]+(d.getUTCFullYear()!==MESES[MESES.length-1].d.getUTCFullYear()?' '+d.getUTCFullYear():'');
 
-let sel = MESES.length-1, comp='ant', aba='resumo', tipoCusto='CMV', modoV='dias', modoK='hoje', modoP='aberto', modoD='ano', modoG='fin', filtK='';
+let sel = MESES.length-1, comp='ant', aba=CFG.telas.includes('resumo')?'resumo':CFG.telas[0], tipoCusto='CMV', modoV='dias', modoK='hoje', modoP='aberto', modoD='ano', modoG='fin', filtK='';
 
 function mesComp(i){ const k=chave(MESES[i].d)-(comp==='ano'?12:1); return MESES.find(m=>chave(m.d)===k)||null; }
 function diasDoMes(m){ const k=chave(m.d); return DIAS.filter(x=>chave(x.d)===k); }
@@ -665,17 +665,17 @@ function resumo(){
   // mês em andamento: todos os custos nos últimos 30 dias (o começo do mês distorce)
   const fech = m;
   $('r-custos-cap').innerHTML = m.parcial
-    ? `<b>Custos dos últimos 30 dias</b> em % das vendas`
+    ? `<b>CMV e CMO dos últimos 30 dias · CF, CV e Reforma do mês</b> em % das vendas`
     : `<b>Custos de ${MESL[m.d.getUTCMonth()]}</b> em % das vendas`;
   $('r-custos').innerHTML = ['CMV','CMO','CF','CV'].map(t=>{
-    const trinta = m.parcial && R[t+' % 30 dias']!=null && R[t+' % 30 dias']!=='';
+    const trinta = m.parcial && (t==='CMV'||t==='CMO') && R[t+' % 30 dias']!=null && R[t+' % 30 dias']!=='';   // CF, CV e Reforma: do mês (Pedro 07/12)
     const v = trinta ? +R[t+' % 30 dias'] : (fech? fech.p[t] : null), rs = trinta ? +R[t+' 30 dias'] : (fech? fech[t] : 0);
     const alto = v!=null && v!=='' && +v>METAS[t];
     return `<div class="card tile" data-t="${t}"><div class="rot">${t}</div>
       <div class="v ${alto?'alto':'ok'}">${pct(v)}</div>
       <div class="nota">${brl0(rs)} · ${trinta?'30 dias':MES[fech.d.getUTCMonth()]}<br><span class="${alto?'down':'up'}">meta até ${pct(METAS[t])}</span></div>
       <div class="nota neu" style="font-size:11px;margin-top:3px">${NOME_CUSTO[t]}</div></div>`;}).join('')
-    + (()=>{ const trinta=m.parcial&&R['Reforma % 30 dias']!=null&&R['Reforma % 30 dias']!=='';
+    + (()=>{ const trinta=false;   // Reforma: do mês (Pedro 07/12)
       const v=trinta?+R['Reforma % 30 dias']:(fech?fech.p.INV:null), rs=trinta?+R['Reforma 30 dias']:(fech?fech.INV:0);
       return `<div class="card tile" data-t="INV"><div class="rot">Reforma</div><div class="v">${pct(v)}</div>
       <div class="nota">${brl0(rs)} · ${trinta?'30 dias':MES[fech.d.getUTCMonth()]}<br><span class="neu">sem meta</span></div>
@@ -1149,6 +1149,7 @@ if(atual) { const t='atualizado '+dm(atual)+' '+atual.toISOString().slice(11,16)
   b.onclick=()=>tvLiga(true); $('nav').appendChild(b);
 }
 tudo();
+if(!CFG.telas.includes('resumo')) troca(CFG.telas[0]);   // perfil sem Resumo (ex.: gerência) abre na 1ª aba dele
 if(location.hash==='#tv') tvLiga(false);
 let rt; addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(desenha,150)});
 </script>
