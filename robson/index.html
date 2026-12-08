@@ -546,9 +546,7 @@ const MESL=['janeiro','fevereiro','março','abril','maio','junho','julho','agost
 const SEM=['dom','seg','ter','qua','qui','sex','sáb'], SEML=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
 const dm = d => String(d.getUTCDate()).padStart(2,'0')+'/'+String(d.getUTCMonth()+1).padStart(2,'0');
 const chave = d => d.getUTCFullYear()*12+d.getUTCMonth();
-const tab = n => { const [h,...r]=D[n]||[[]]; const o=r.map(l=>Object.fromEntries(h.map((k,i)=>[k,l[i]])));
-  // perfil sem Dívidas (gerência): parcelas de dívida também saem das listas de contas (Pedro 07/12)
-  return n==='CONTAS_PROX'&&(CFG.ocultar||[]).includes('contas:dividas') ? o.filter(c=>c['Tipo']!=='DIVIDA') : o; };
+const tab = n => { const [h,...r]=D[n]||[[]]; return r.map(l=>Object.fromEntries(h.map((k,i)=>[k,l[i]]))); };
 const NS='http://www.w3.org/2000/svg';
 const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
 const tip=$('tip');
