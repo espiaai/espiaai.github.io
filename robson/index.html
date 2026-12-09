@@ -496,7 +496,7 @@ body.tv main.entra{animation:entra .7s ease}
 </div>
 <script>
 // ---------- Espia.AI: configuração do cliente, PIN e carga dos dados ----------
-const CFG = {"id": "robson", "perfil": "login", "api": "https://script.google.com/macros/s/AKfycbx5z4N0OR0cZvxVnMlGT3g8NTX8UE-mHXct40BmhT8jHq5_yo9TT1_4Y4uwXiJiZQ8/exec", "telas": ["resumo", "vendas", "custos", "contas", "caixa", "pendencias"], "pin": false, "ocultar": [], "mostrar": [], "meta_equipe": {"titulo": "Meta da equipe", "bonus": "R$ 50 por semana", "inicio": "2027-02-13", "inicio_texto": "em fevereiro de 2027 (1º pagamento no sábado 13/02)"}, "login": true, "perfis": {"equipe": {"telas": ["resumo", "vendas", "custos", "contas"], "ocultar": [], "mostrar": [], "pin": false}, "socios": {"telas": ["resumo", "vendas", "custos", "contas", "caixa", "pendencias"], "ocultar": [], "mostrar": ["contas:fiado", "custos:obra"], "pin": false}, "gerencia": {"telas": ["resumo", "vendas", "custos", "contas"], "ocultar": ["contas:dividas"], "mostrar": ["contas:fiado", "custos:obra"], "pin": false}}};           // cliente + perfil (gerado pelo build); com login, todos os perfis vêm em CFG.perfis
+const CFG = {"id": "robson", "perfil": "login", "api": "https://script.google.com/macros/s/AKfycbx5z4N0OR0cZvxVnMlGT3g8NTX8UE-mHXct40BmhT8jHq5_yo9TT1_4Y4uwXiJiZQ8/exec", "telas": ["resumo", "vendas", "custos", "contas", "caixa", "pendencias"], "pin": false, "ocultar": [], "mostrar": [], "meta_equipe": {"titulo": "Meta da equipe", "bonus": "R$ 50 por semana", "inicio": "2027-02-13", "inicio_texto": "em fevereiro de 2027 (1º pagamento no sábado 13/02)"}, "push": {"chave_publica": "BP4sp40eC9wl4GXAt0S4FjTp_K_VRYHaTFWgXkeCub9GOXjAkGa_xLe8c3e4IXFYJzJ-38qt4Tt6U4IjS61vH60"}, "login": true, "perfis": {"equipe": {"telas": ["resumo", "vendas", "custos", "contas"], "ocultar": [], "mostrar": [], "pin": false}, "socios": {"telas": ["resumo", "vendas", "custos", "contas", "caixa", "pendencias"], "ocultar": [], "mostrar": ["contas:fiado", "custos:obra"], "pin": false}, "gerencia": {"telas": ["resumo", "vendas", "custos", "contas"], "ocultar": ["contas:dividas"], "mostrar": ["contas:fiado", "custos:obra"], "pin": false}}};           // cliente + perfil (gerado pelo build); com login, todos os perfis vêm em CFG.perfis
 const KS = 'espiaai:' + CFG.id + ':sessao';   // sessão do login: {t, u, nome, perfil}
 let CHAVE = 'espiaai:' + CFG.id + ':' + CFG.perfil;
 let D = null, SESS = null;
@@ -520,7 +520,24 @@ async function post(corpo){   // senha vai por dentro (POST), nunca no endereço
   const r = await fetch(CFG.api, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({ap: aparelho()}, corpo))});
   return r.json(); }
 function limpaLocal(){ Object.keys(localStorage).filter(k => k.startsWith('espiaai:' + CFG.id + ':')).forEach(k => localStorage.removeItem(k)); }
-async function sair(acao){ try { if (SESS) await post({acao, t: SESS.t}); } catch (e) {} limpaLocal(); location.reload(); }
+async function sair(acao){
+  let ep = '';   // este aparelho para de receber avisos
+  try { const reg = await navigator.serviceWorker.getRegistration(); const sub = reg && await reg.pushManager.getSubscription(); if (sub) { ep = sub.endpoint; await sub.unsubscribe(); } } catch (e) {}
+  try { if (SESS) await post({acao, t: SESS.t, ep}); } catch (e) {} limpaLocal(); location.reload(); }
+// ---------- avisos (push) no celular ----------
+function pushPode(){ return !!(CFG.login && CFG.push && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window); }
+function pushLigado(){ return pushPode() && Notification.permission === 'granted' && localStorage.getItem(CHAVE + ':push') === '1'; }
+async function ativaPush(){
+  const ios = /iphone|ipad/i.test(navigator.userAgent), instalado = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (!pushPode()) { alert(ios && !instalado ? 'No iPhone, os avisos só funcionam com o app instalado: toque em Compartilhar → "Adicionar à Tela de Início" e abra o app por lá.' : 'Este navegador não aceita avisos.'); return false; }
+  const perm = await Notification.requestPermission();
+  if (perm !== 'granted') { alert('Os avisos ficaram bloqueados. Para liberar, vá nas configurações do navegador → Notificações deste site.'); return false; }
+  const reg = await navigator.serviceWorker.ready, k = CFG.push.chave_publica.replace(/-/g, '+').replace(/_/g, '/');
+  const chave = Uint8Array.from(atob(k + '='.repeat((4 - k.length % 4) % 4)), c => c.charCodeAt(0));
+  const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: chave});
+  const j = await post({acao: 'push_inscrever', t: SESS.t, sub: sub.toJSON()});
+  if (!j.ok) { alert(j.msg || 'Não deu para ativar agora. Tente de novo.'); return false; }
+  localStorage.setItem(CHAVE + ':push', '1'); return true; }
 function limpaD(x){ if (typeof x === 'string') return x.replace(/[<>"]/g, c => ({'<':'‹','>':'›','"':'”'}[c]));
   if (Array.isArray(x)) return x.map(limpaD); if (x && typeof x === 'object') { const o = {}; for (const k in x) o[k] = limpaD(x[k]); return o; } return x; }
 function esc(t){ return String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
@@ -755,6 +772,8 @@ function metaEquipe(){
   const tela=$('t-resumo'), vendas=tela.querySelector('section.card:not(.meq)');
   if(novo) tela.prepend(box); else vendas.after(box);
   box.classList.toggle('novo',novo);
+  setTimeout(()=>{ const b=$('meq-push'); if(b) b.onclick=async ev=>{ ev.stopPropagation(); b.disabled=true; b.textContent='Ativando...';
+    if(await ativaPush()){ b.textContent='✓ Avisos ligados neste celular'; } else { b.disabled=false; b.textContent='🔔 Me avisar no celular quando sair o resultado'; } }; },0);
   box.onclick = novo ? ()=>{ localStorage.setItem(kv,String(R['Meta equipe: corte'])); box.onclick=null; box.classList.remove('novo'); vendas.after(box); } : null;
   box.innerHTML=`<div class="aviso">🔔 Resultado novo da meta! Toque para ver.</div><div class="topo"><div class="rot">${esc(me.titulo||'Meta da equipe')}</div>
       <span class="selo ${bateu?'sim':'nao'}">${bateu?'✓ Bateu':'✗ Não bateu'}</span></div>
@@ -763,6 +782,7 @@ function metaEquipe(){
     <div class="nota">Últimas 4 semanas: ${dm(ini)} a ${dm(fim)}.</div>
     ${valendo?`<div class="nota" style="margin-top:4px"><b>${bateu?`Bônus de ${esc(me.bonus)} no sábado ${dm(pago)}.`:`Sem bônus no sábado ${dm(pago)}.`}</b></div>`:''}
     <div class="sems">${sems.map(x=>`<div>${dm(x.d)}<b class="${x.v!=null&&x.v<=meta?'sim':'nao'}">${pct(x.v)}</b></div>`).join('')}</div>
+    ${pushPode()&&!pushLigado()?`<button class="sair" id="meq-push" style="margin-top:12px;width:100%;background:var(--mostarda);color:var(--azul);border:none;font-size:13px;padding:10px">🔔 Me avisar no celular quando sair o resultado</button>`:''}
     ${pl?`<div class="placar"><div class="rot">Placar de ${esc(R['Meta equipe: ano']||'')}</div>
       <div class="pl"><div class="s"><b>${ns}</b>semana${ns===1?'':'s'} bateu</div><div class="n"><b>${nn}</b>semana${nn===1?'':'s'} não bateu</div></div>
       <div class="pontos">${[...pl].map(c=>`<i style="background:var(${c==='S'?'--ok':'--alerta'})"></i>`).join('')}</div></div>`:''}`;
