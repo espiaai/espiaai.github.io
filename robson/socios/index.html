@@ -387,6 +387,7 @@ body.tv main.entra{animation:entra .7s ease}
         <div class="tot" id="c-total" style="margin-bottom:12px"></div>
         <div id="c-graf"></div>
       </section>
+      <section class="card" id="c-obra" style="display:none"></section>
       <section class="card">
         <h2 class="tit" id="cls-tit">CMV por classe</h2><div class="cap" id="cls-cap"></div>
         <div class="leg"><span><i class="sw" style="background:var(--azul)"></i>Mês escolhido</span><span><i class="sw" style="background:var(--mostarda)"></i>Média dos 3 meses antes</span></div>
@@ -402,7 +403,7 @@ body.tv main.entra{animation:entra .7s ease}
     <!-- CONTAS -->
     <div class="tela" id="t-contas">
       <section class="card">
-        <div class="seg claro" id="k-modo"><button data-k="hoje" class="on">Hoje</button><button data-k="atras">Atrasadas</button><button data-k="sete">7 dias</button><button data-k="contas">30 dias</button><button data-k="dividas">Dívidas</button></div>
+        <div class="seg claro" id="k-modo"><button data-k="hoje" class="on">Hoje</button><button data-k="atras">Atrasadas</button><button data-k="sete">7 dias</button><button data-k="contas">30 dias</button><button data-k="fiado">Fiado</button><button data-k="dividas">Dívidas</button></div>
         <div class="filtros" id="k-filtro"></div><div id="k-lista"></div>
       </section>
     </div>
@@ -467,12 +468,13 @@ body.tv main.entra{animation:entra .7s ease}
 </div>
 <script>
 // ---------- Espia.AI: configuração do cliente, PIN e carga dos dados ----------
-const CFG = {"id": "robson", "perfil": "socios", "api": "https://script.google.com/macros/s/AKfycbx5z4N0OR0cZvxVnMlGT3g8NTX8UE-mHXct40BmhT8jHq5_yo9TT1_4Y4uwXiJiZQ8/exec", "telas": ["resumo", "vendas", "custos", "contas", "caixa", "pendencias"], "pin": true, "ocultar": []};           // cliente + perfil (gerado pelo build)
+const CFG = {"id": "robson", "perfil": "socios", "api": "https://script.google.com/macros/s/AKfycbx5z4N0OR0cZvxVnMlGT3g8NTX8UE-mHXct40BmhT8jHq5_yo9TT1_4Y4uwXiJiZQ8/exec", "telas": ["resumo", "vendas", "custos", "contas", "caixa", "pendencias"], "pin": true, "ocultar": [], "mostrar": ["contas:fiado", "custos:obra"]};           // cliente + perfil (gerado pelo build)
 const CHAVE = 'espiaai:' + CFG.id + ':' + CFG.perfil;
 let D = null;
 const capa = document.getElementById('capa'), capaC = document.getElementById('capa-c');
 document.querySelectorAll('#nav button').forEach(b => { if (!CFG.telas.includes(b.dataset.t)) b.remove(); });
 document.querySelectorAll('.tela').forEach(t => { if (!CFG.telas.includes(t.id.slice(2))) t.remove(); });
+['contas:fiado','custos:obra'].filter(x=>!(CFG.mostrar||[]).includes(x)).forEach(x=>{ if(x==='contas:fiado') document.querySelector('#k-modo button[data-k="fiado"]').remove(); });   // extras só nos perfis que pedem (gerência)
 (CFG.ocultar||[]).filter(x=>x.startsWith('contas:')).forEach(x=>{ const b=document.querySelector(`#k-modo button[data-k="${x.slice(7)}"]`); if(b) b.remove(); });   // sub-abas escondidas no perfil
 function pedePin(msg){
   capaC.innerHTML = `<div class="msg ${msg?'erro':''}">${msg||'Digite o PIN para liberar este aparelho'}</div>
@@ -612,7 +614,7 @@ const CLS = CLS0.filter(x=>!x.f), FORN = CLS0.filter(x=>x.f&&!x.det), ITENS = CL
 const AGORA = new Date(), HOJE = new Date(Date.UTC(AGORA.getFullYear(),AGORA.getMonth(),AGORA.getDate()));
 const dmy = d => dm(d)+(d.getUTCFullYear()!==HOJE.getUTCFullYear()?'/'+String(d.getUTCFullYear()).slice(2):'');
 // blocos do PRIVADO (app com PIN): linha com o nome do bloco na 1ª coluna, depois as linhas até uma linha vazia
-function bloco(nome){ const raw=(D&&D.PRIVADO)||[], i=raw.findIndex(r=>r&&r[0]===nome); if(i<0) return [];
+function bloco(nome,aba){ const raw=(D&&D[aba||'PRIVADO'])||[], i=raw.findIndex(r=>r&&r[0]===nome); if(i<0) return [];
   const h=raw[i], out=[]; for(let j=i+1;j<raw.length&&raw[j]&&raw[j][0]!==''&&raw[j][0]!=null;j++) out.push(Object.fromEntries(h.map((k,c)=>[k,raw[j][c]]))); return out; }
 const META_CMV = +R['Meta CMV %']||35;
 const METAS = {CMV:META_CMV, CMO:+R['Meta CMO %']||25, CF:+R['Meta CF %']||15, CV:+R['Meta CV %']||10};
@@ -826,6 +828,18 @@ function custos(){
   if(!m.parcial && lin.length){ const mud=lin.map(l=>({c:l.c,d:l.a-l.b})).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d))[0], top=lin[0];
     fr.push(`<p>Em ${MESL[m.d.getUTCMonth()]}: <b>${top.c}</b> é a maior classe (${totA?pct(top.a/totA*100):''} do ${NT}). ${mud&&Math.abs(mud.d)>=100?`Quem mais ${mud.d>0?'subiu':'caiu'} contra a média dos 3 meses antes: <b>${mud.c}</b> (${mud.d>0?'+':'−'}${brl0(Math.abs(mud.d))}).`:''}</p>`); }
   $('an-txt').innerHTML=fr.join('');
+  obra();
+}
+// Reforma: já pago na obra e o que falta pagar (bloco REFORMA no fim da aba CMV_CLASSES; mesma conta do fechamento)
+function obra(){
+  const el=$('c-obra'), RF=bloco('REFORMA','CMV_CLASSES');
+  if(!(CFG.mostrar||[]).includes('custos:obra')||tipoCusto!=='INV'||!RF.length){ el.style.display='none'; return; }
+  const g=t=>RF.find(x=>x.REFORMA===t)||{}, pago=g('pago'), falta=g('total_falta'), FL=RF.filter(x=>x.REFORMA==='falta');
+  el.style.display='';
+  el.innerHTML=`<h2 class="tit">A obra</h2><div class="cap">Reforma e equipamentos desde o começo da obra</div>
+    <div class="g2" style="margin:10px 0"><div class="mini"><span class="rot">Já pago na obra</span><b>${brl0(+pago.valor||0)}</b><span class="nota">${pago.obs||''}</span></div>
+    <div class="mini"><span class="rot">Falta pagar</span><b class="${+falta.valor?'down':'up'}">${brl0(+falta.valor||0)}</b><span class="nota">${falta.obs||''}</span></div></div>
+    ${FL.length?`<div class="dia"><span>O que falta pagar</span><b>${brl(+falta.valor||0)}</b></div><ul class="lista">${FL.map(x=>`<li><span class="n">${x.item}<small>${x.obs||''}</small></span><span class="v">${brl(+x.valor||0)}</span></li>`).join('')}</ul>`:'<div class="nota">Nada em aberto. 👍</div>'}`;
 }
 
 const IND=[['','Todas'],['CMV','CMV'],['CMO','CMO'],['CF','CF'],['CV','CV'],['INV','Reforma'],['DIVIDA','Dívidas'],['PL','Sócios']];
@@ -842,7 +856,15 @@ function parcMes(x,d){   // valor da parcela deste mês no lugar do em aberto (P
   return `<span class="v neu">–<small>nada este mês</small></span>`; }
 function contas(){
   document.querySelectorAll('#k-modo button').forEach(b=>b.classList.toggle('on',b.dataset.k===modoK));
-  $('k-filtro').style.display=modoK==='dividas'?'none':'';
+  $('k-filtro').style.display=modoK==='dividas'||modoK==='fiado'?'none':'';
+  if(modoK==='fiado'){   // fiado em aberto por fornecedor (bloco FIADO no fim da aba CMV_CLASSES; Pedro 08/12)
+    const F=bloco('FIADO','CMV_CLASSES').map(x=>({f:x.fornecedor,v:+x.valor||0})).sort((a,b)=>b.v-a.v), t=F.reduce((s,x)=>s+x.v,0);
+    $('k-lista').innerHTML=F.length?`<div class="g2" style="margin-bottom:10px"><div class="mini"><span class="rot">Fiado em aberto</span><b class="down">${brl0(t)}</b><span class="nota">${F.length} fornecedor${F.length===1?'':'es'}</span></div></div>
+      <ul class="lista">${F.map(x=>`<li><span class="n">${x.f}</span><span class="v">${brl(x.v)}<small>${t?pct(x.v/t*100):''}</small></span></li>`).join('')}</ul>
+      <div class="nota" style="margin-top:14px">Quanto devemos no caderno de cada fornecedor: compras fiadas menos o que já foi pago.</div>`
+      :'<div class="nota">Nenhum fiado em aberto. 👍</div>';
+    return;
+  }
   const fz=c=>c['Forma']?`<span class="tag forma">${c['Forma']}</span>`:'';   // forma de pagamento com fundo próprio (Pedro 07/12)
   if(modoK==='atras'){   // aba Atrasadas: tudo que passou do dia e não foi pago (Pedro 07/12)
     const A=filtroK(tab('CONTAS_PROX').filter(c=>+c['Valor']&&c['Obs']==='atrasada')).sort((a,b)=>data(a['Data'])-data(b['Data']));
