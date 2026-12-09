@@ -55,6 +55,14 @@ main{padding:14px 14px 10px;display:grid;gap:12px}
 .cap{font-size:12.5px;color:var(--tinta-3);margin:2px 0 12px}
 .big{font-size:36px;font-weight:700;letter-spacing:-.02em;color:var(--azul);line-height:1.1;margin:6px 0 2px}
 .delta{font-size:13px;font-weight:600}.up{color:var(--ok)}.down{color:var(--alerta)}.neu{color:var(--tinta-3)}
+.rbb{margin-top:10px}.rbb .l{display:grid;grid-template-columns:minmax(70px,34%) 1fr auto;gap:8px;align-items:center;padding:6px 0;font-size:15px}
+.rbb .r{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tinta)}.rbb .b{height:12px;background:var(--off,#f3eee0);border-radius:99px;overflow:hidden}
+.rbb .b i{display:block;height:100%;background:var(--azul);border-radius:99px}.rbb b{font-size:14px;white-space:nowrap}.rbb .l.sel .r,.rbb .l.sel b{font-weight:800;color:var(--azul)}
+.rbs .rot{font-size:15px;text-transform:none;letter-spacing:0;color:var(--tinta-2);font-weight:600}
+.rbs .big{font-size:44px;margin:4px 0}
+.rbs .frase{font-size:17px;line-height:1.4;color:var(--tinta);margin-top:6px}
+.rbs .barra{height:16px}
+.rbs .ok{color:var(--ok);font-weight:700}
 .barra{height:10px;background:var(--creme);border-radius:99px;overflow:hidden;margin:14px 0 6px;position:relative}
 .barra i{display:block;height:100%;background:var(--mostarda);border-radius:99px;transition:width .5s}
 .barra em{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--azul);border-radius:2px}
@@ -388,6 +396,7 @@ body.tv main.entra{animation:entra .7s ease}
 
     <!-- VENDAS -->
     <div class="tela" id="t-vendas">
+      <div id="v-rob"></div>
       <section class="card">
         <div class="seg claro" id="v-modo">
           <button data-m="dias" class="on">Dias</button><button data-m="semanas">Semanas</button><button data-m="meses">Meses</button>
@@ -409,6 +418,7 @@ body.tv main.entra{animation:entra .7s ease}
 
     <!-- CUSTOS -->
     <div class="tela" id="t-custos">
+      <div id="c-rob"></div>
       <section class="card">
         <div class="seg claro" id="c-tipo">
           <button data-t="CMV" class="on">CMV</button><button data-t="CMO">CMO</button><button data-t="CF">CF</button><button data-t="CV">CV</button><button data-t="INV">Reforma</button>
@@ -472,6 +482,34 @@ body.tv main.entra{animation:entra .7s ease}
         <div id="p-lista"></div>
       </section>
     </div>
+    <!-- REFORMA (perfil robson): gasto do mês, mês a mês, A obra e os pagamentos -->
+    <div class="tela" id="t-reforma"><div id="rf-rob"></div></div>
+    <!-- CARTÃO SANTANDER do restaurante (perfil robson) -->
+    <div class="tela" id="t-cartao"><div id="ct-rob"></div></div>
+    <!-- PAGAMENTO DO ROBSON e MULTAS AMBIENTAIS (perfil robson e sócios; aba ROBSON do painel) -->
+    <div class="tela" id="t-robson">
+      <div id="rb-simples"></div>
+      <section class="card rb-det">
+        <div class="seg claro" id="rb-modo"><button data-r="atual" class="on">Este mês</button><button data-r="ant">Mês passado</button></div>
+        <h2 class="tit" id="rb-tit"></h2><div class="cap" id="rb-cap"></div>
+        <div class="big" id="rb-saldo"></div><div class="nota" id="rb-saldo-n" style="margin-bottom:8px"></div>
+        <ul class="lista dre" id="rb-conta"></ul>
+      </section>
+      <section class="card rb-det">
+        <h2 class="tit" id="rb-saiu-tit">O que já saiu</h2><div class="cap" id="rb-saiu-cap"></div>
+        <ul class="lista compacta" id="rb-saiu"></ul>
+      </section>
+      <section class="card rb-det">
+        <h2 class="tit">Multas ambientais</h2><div class="cap">Pagas pelo restaurante desde nov/2025 · devolução de R$ 3.000 por mês</div>
+        <div class="rot" style="margin-top:6px">Em aberto</div>
+        <div class="big" id="rb-falta"></div><div class="nota" id="rb-falta-n" style="margin-bottom:8px"></div>
+        <ul class="lista dre" id="rb-multa"></ul>
+      </section>
+      <section class="card rb-det">
+        <h2 class="tit">Pagamentos das multas</h2><div class="cap">Parcelas, advogados e cartório, do mais novo para o mais antigo</div>
+        <ul class="lista compacta" id="rb-mpag"></ul>
+      </section>
+    </div>
     <div class="rodape" id="rodape"></div>
     <div class="conta" id="conta" style="display:none"></div>
   </main>
@@ -481,6 +519,9 @@ body.tv main.entra{animation:entra .7s ease}
     <button data-t="vendas"><svg viewBox="0 0 24 24"><path d="M5 20V11M10 20V5M15 20v-7M20 20V8"/></svg>Vendas</button>
     <button data-t="custos"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v8l6 4"/></svg>Custos</button>
     <button data-t="contas"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>Contas</button>
+    <button data-t="reforma"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 20V10l7-5 7 5v10"/><path d="M10 20v-5h4v5"/></svg>Reforma</button>
+    <button data-t="cartao"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>Cartão</button>
+    <button data-t="robson"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="2.5"/><path d="M6 9.5h1M17 15.5h1"/></svg>Pagamento</button>
     <button data-t="pendencias"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18h2"/></svg>Pendências</button>
     <button data-t="caixa"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M3 11h18M7 15h4M16 4l-9 3"/></svg>Caixa<span class="so-pc">&nbsp;e DRE</span></button>
   </nav>
@@ -496,7 +537,7 @@ body.tv main.entra{animation:entra .7s ease}
 </div>
 <script>
 // ---------- Espia.AI: configuração do cliente, PIN e carga dos dados ----------
-const CFG = {"id": "robson", "perfil": "login", "api": "https://script.google.com/macros/s/AKfycbx5z4N0OR0cZvxVnMlGT3g8NTX8UE-mHXct40BmhT8jHq5_yo9TT1_4Y4uwXiJiZQ8/exec", "telas": ["resumo", "vendas", "custos", "contas", "caixa", "pendencias"], "pin": false, "ocultar": [], "mostrar": [], "meta_equipe": {"titulo": "Meta da equipe", "bonus": "R$ 50 por semana", "inicio": "2027-02-13", "inicio_texto": "em fevereiro de 2027 (1º pagamento no sábado 13/02)"}, "push": {"chave_publica": "BP4sp40eC9wl4GXAt0S4FjTp_K_VRYHaTFWgXkeCub9GOXjAkGa_xLe8c3e4IXFYJzJ-38qt4Tt6U4IjS61vH60"}, "login": true, "perfis": {"equipe": {"telas": ["resumo", "vendas", "custos", "contas"], "ocultar": [], "mostrar": [], "pin": false}, "socios": {"telas": ["resumo", "vendas", "custos", "contas", "caixa", "pendencias"], "ocultar": [], "mostrar": ["contas:fiado", "custos:obra"], "pin": false}, "gerencia": {"telas": ["resumo", "vendas", "custos", "contas"], "ocultar": ["contas:dividas"], "mostrar": ["contas:fiado", "custos:obra"], "pin": false}}};           // cliente + perfil (gerado pelo build); com login, todos os perfis vêm em CFG.perfis
+const CFG = {"id": "robson", "perfil": "login", "api": "https://script.google.com/macros/s/AKfycbx5z4N0OR0cZvxVnMlGT3g8NTX8UE-mHXct40BmhT8jHq5_yo9TT1_4Y4uwXiJiZQ8/exec", "telas": ["resumo", "vendas", "custos", "contas", "reforma", "cartao", "robson", "caixa", "pendencias"], "pin": false, "ocultar": [], "mostrar": [], "meta_equipe": {"titulo": "Meta da equipe", "bonus": "R$ 50 por semana", "inicio": "2027-02-13", "inicio_texto": "em fevereiro de 2027 (1º pagamento no sábado 13/02)"}, "push": {"chave_publica": "BP4sp40eC9wl4GXAt0S4FjTp_K_VRYHaTFWgXkeCub9GOXjAkGa_xLe8c3e4IXFYJzJ-38qt4Tt6U4IjS61vH60"}, "login": true, "perfis": {"equipe": {"telas": ["resumo", "vendas", "custos", "contas"], "ocultar": [], "mostrar": [], "pin": false}, "socios": {"telas": ["resumo", "vendas", "custos", "contas", "robson", "caixa", "pendencias"], "ocultar": [], "mostrar": ["contas:fiado", "custos:obra"], "pin": false}, "gerencia": {"telas": ["resumo", "vendas", "custos", "contas"], "ocultar": ["contas:dividas"], "mostrar": ["contas:fiado", "custos:obra"], "pin": false}, "robson": {"telas": ["resumo", "vendas", "custos", "contas", "reforma", "cartao", "robson"], "ocultar": ["contas:dividas"], "mostrar": [], "pin": false}}};           // cliente + perfil (gerado pelo build); com login, todos os perfis vêm em CFG.perfis
 const KS = 'espiaai:' + CFG.id + ':sessao';   // sessão do login: {t, u, nome, perfil}
 let CHAVE = 'espiaai:' + CFG.id + ':' + CFG.perfil;
 let D = null, SESS = null;
@@ -663,7 +704,7 @@ async function busca(primeira){
 <script type="text/plain" id="principal">
 // ---------- utilidades ----------
 const $ = id => document.getElementById(id);
-const brl = v => (v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const brl = v => (v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); window.brlCent=brl;
 const brl0 = v => (v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
 const n1 = v => v.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
 const pct = v => v==null||v==='' ? '–' : n1(+v)+'%';
@@ -865,6 +906,7 @@ function medias(){
   $('v-medias-n').innerHTML=`<b>Semana boa</b> = bater a meta: 6 dias × ${brl0(ultD.meta)} (meta do dia). <b>Semana atual</b> = vendas de segunda até hoje, comparadas com a meta dos dias já abertos. Média das 4 últimas semanas: <b>${brl0(med4)}</b>; média por dia nos últimos 30 dias: <b>${brl0(medD)}</b>. Nas últimas 12 semanas, <b>${boas}</b> foram boas.`;
 }
 function vendas(){
+  if(soRobson('t-vendas','v-rob')) return vendasRobson();
   const m=MESES[sel]; medias();
   document.querySelectorAll('#v-modo button').forEach(b=>b.classList.toggle('on',b.dataset.m===modoV));
   if(modoV==='dias'){
@@ -924,6 +966,7 @@ function analiseMeses(){
 }
 
 function custos(){
+  if(soRobson('t-custos','c-rob')) return custosRobson();
   const m=MESES[sel];
   document.querySelectorAll('#c-tipo button').forEach(b=>b.classList.toggle('on',b.dataset.t===tipoCusto));
   const NT=tipoCusto==='INV'?'Reforma':tipoCusto;
@@ -995,10 +1038,27 @@ function obra(){
   if(!(CFG.mostrar||[]).includes('custos:obra')||tipoCusto!=='INV'||!RF.length){ el.style.display='none'; return; }
   const g=t=>RF.find(x=>x.REFORMA===t)||{}, pago=g('pago'), falta=g('total_falta'), FL=RF.filter(x=>x.REFORMA==='falta');
   el.style.display='';
-  el.innerHTML=`<h2 class="tit">A obra</h2><div class="cap">Reforma e equipamentos desde o começo da obra</div>
+  el.innerHTML=obraHtml(RF);
+}
+function obraHtml(RF){
+  const g=t=>RF.find(x=>x.REFORMA===t)||{}, pago=g('pago'), falta=g('total_falta'), FL=RF.filter(x=>x.REFORMA==='falta');
+  return `<h2 class="tit">A obra</h2><div class="cap">Reforma e equipamentos desde o começo da obra</div>
     <div class="g2" style="margin:10px 0"><div class="mini"><span class="rot">Já pago na obra</span><b>${brl0(+pago.valor||0)}</b><span class="nota">${pago.obs||''}</span></div>
     <div class="mini"><span class="rot">Falta pagar</span><b class="${+falta.valor?'down':'up'}">${brl0(+falta.valor||0)}</b><span class="nota">${falta.obs||''}</span></div></div>
     ${FL.length?`<div class="dia"><span>O que falta pagar</span><b>${brl(+falta.valor||0)}</b></div><ul class="lista">${FL.map(x=>`<li><span class="n">${x.item}<small>${x.obs||''}</small></span><span class="v">${brl(+x.valor||0)}</span></li>`).join('')}</ul>`:'<div class="nota">Nada em aberto. 👍</div>'}`;
+}
+function reforma(){   // aba Reforma do Robson (Pedro 09/12)
+  const m=MESES[sel], k=chave(m.d), nm=MESL[m.d.getUTCMonth()];
+  let h=`<section class="card rbs"><div class="rot">🔨 Reforma em ${nm}${m.parcial?' (até agora)':''}</div><div class="big">${brl0(m.INV)}</div>
+    <div class="frase">R$ ${cem(m.INV,m.fat)} de cada R$ 100 vendidos.</div></section>`;
+  h+=`<section class="card rbs"><div class="rot">📅 Mês a mês</div>${barrasH(MESES.slice(-12).map(x=>({rot:MES[x.d.getUTCMonth()],v:x.INV,txt:brl0(x.INV)+(x.parcial?' até agora':''),sel:x===m,cor:x.parcial?'var(--mostarda)':null})))}</section>`;
+  const RF=bloco('REFORMA','CMV_CLASSES');
+  if(RF.length) h+=`<section class="card">${obraHtml(RF)}</section>`;
+  const P=ITENS.filter(x=>x.t==='INV'&&x.k===k).sort((a,b)=>b.v-a.v);
+  const PF=P.length?P:FORN.filter(x=>x.t==='INV'&&x.k===k).sort((a,b)=>b.v-a.v);
+  h+=`<section class="card"><h2 class="tit">Pagamentos da reforma em ${nm}</h2><div class="cap">${PF.length} itens · do maior para o menor</div>
+    <ul class="lista compacta">${PF.map(x=>`<li><span class="n">${x.det||x.f}<small>${x.det?x.f:x.c}</small></span><span class="v">${brl0(x.v)}</span></li>`).join('')||'<li><span class="n">Nenhum pagamento no mês</span></li>'}</ul></section>`;
+  $('rf-rob').innerHTML=h;
 }
 
 const IND=[['','Todas'],['CMV','CMV'],['CMO','CMO'],['CF','CF'],['CV','CV'],['INV','Reforma'],['DIVIDA','Dívidas'],['PL','Sócios']];
@@ -1096,6 +1156,165 @@ function pendencias(){
   $('p-lista').innerHTML = lista.length ? '<ul class="lista">'+lista.map(x=>`<li><span class="n">${x.t}<small>${[x.q,x.d?'desde '+dt(x.d):'',x.o].filter(Boolean).join(' · ')}</small></span>
     <span class="tag ${/fazendo/i.test(x.s)?'parcial':''}" style="flex:none">${x.s}</span></li>`).join('')+'</ul>'
     : `<div class="nota">${L.length?'Nada aqui.':'A lista ainda está vazia. Ela é atualizada às 7h e às 18h com o que foi conversado no grupo dos sócios.'}</div>`;
+}
+
+// ---------- pagamento do Robson e multas ambientais (aba ROBSON: bloco, mês, item, data, valor, obs) ----------
+// ---------- Vendas e Custos do Robson: linguagem da lâmina dele (Pedro 09/12: semi-analfabeto, objetivo) ----------
+function soRobson(tela, alvo){   // perfil robson: esconde as seções normais e usa só o contêiner dele
+  const s=CFG.perfil==='robson';
+  document.querySelectorAll('#'+tela+' > section').forEach(x=>x.style.display=s?'none':'');
+  $(alvo).style.display=s?'':'none'; return s; }
+const mil = v => 'R$ '+Math.round((v||0)/1000).toLocaleString('pt-BR')+' mil';
+const cem = (v,f) => f?Math.round(v/f*100):0;   // de cada R$ 100 vendidos
+function barrasH(itens){   // [{rot, v, txt, cor, sel}] -> barras deitadas, fáceis de ler
+  const mx=Math.max(...itens.map(x=>x.v),1);
+  return '<div class="rbb">'+itens.map(x=>`<div class="l${x.sel?' sel':''}"><span class="r">${x.rot}</span><span class="b"><i style="width:${Math.max(2,x.v/mx*100)}%;${x.cor?'background:'+x.cor:''}"></i></span><b>${x.txt}</b></div>`).join('')+'</div>'; }
+function vendasRobson(){
+  const m=MESES[sel], i=sel, ant=MESES[i-1], nm=MESL[m.d.getUTCMonth()];
+  const dd=diasDoMes(m).filter(x=>x.v>0), ult=dd.length?dd[dd.length-1].d:null, md=dd.length?m.fat/dd.length:0;
+  let h=`<section class="card rbs"><div class="rot">💵 Vendas de ${nm}${m.parcial&&ult?' até dia '+ult.getUTCDate():''}</div><div class="big">${brl0(m.fat)}</div>`;
+  if(ant){
+    const comp=m.parcial&&ult?vendasAte(ant,ult.getUTCDate()):ant.fat, dif=m.fat-comp, na=MESL[ant.d.getUTCMonth()];
+    h+=`<div class="frase">${m.parcial?`Em ${na}, até o mesmo dia: ${brl0(comp)}.`:`Em ${na}: ${brl0(comp)}.`}<br>${dif>=0?'📈 Vendemos <b class="ok">'+brl0(dif)+' a mais</b>.':'📉 Vendemos <b style="color:var(--alerta)">'+brl0(-dif)+' a menos</b>.'}</div>`;
+  }
+  h+='</section>';
+  if(m.meta){
+    const p=Math.min(100,m.fat/m.meta*100);
+    h+=`<section class="card rbs"><div class="rot">🎯 Meta do mês: ${mil(m.meta)}</div>
+      <div class="barra"><i style="width:${p}%;${m.fat>=m.meta?'background:var(--ok)':''}"></i></div>
+      <div class="frase">${m.fat>=m.meta?'<span class="ok">✅ Batemos a meta!</span>':(m.parcial?'Faltam <b>'+mil(m.meta-m.fat)+'</b> para bater a meta.':'Ficou faltando <b>'+mil(m.meta-m.fat)+'</b> para a meta.')}</div>
+      <div class="frase">Média por dia: <b>${brl0(md)}</b> (${dd.length} dias abertos).</div></section>`;
+  }
+  const ult12=MESES.slice(-12);
+  h+=`<section class="card rbs"><div class="rot">📅 Mês a mês</div>${barrasH(ult12.map(x=>({rot:MES[x.d.getUTCMonth()],v:x.fat,txt:mil(x.fat)+(x.parcial?' até agora':''),sel:x===m,cor:x.parcial?'var(--creme)':null})))}</section>`;
+  $('v-rob').innerHTML=h; }
+function custosRobson(){
+  const m=MESES[sel], k=chave(m.d), nm=MESL[m.d.getUTCMonth()], ant3=[k-1,k-2,k-3];
+  const fat=k0=>(MESES.find(x=>chave(x.d)===k0)||{}).fat||0, f3=ant3.reduce((s,x)=>s+fat(x),0);
+  const usa30=m.parcial&&R['CMV % 30 dias']!=null&&R['CMV % 30 dias']!=='';
+  const c100=usa30?Math.round(+R['CMV % 30 dias']):cem(m.CMV,m.fat), meta=Math.round(META_CMV);
+  let h=`<section class="card rbs ${c100<=meta?'':'meq'}"><div class="rot">🛒 Mercadoria ${usa30?'(últimos 30 dias)':'em '+nm}</div>
+    <div class="big" style="color:${c100<=meta?'var(--ok)':'var(--alerta)'}">R$ ${c100}</div>
+    <div class="frase">De cada <b>R$ 100</b> que vendemos, <b>R$ ${c100}</b> foram para comprar mercadoria. A meta é <b>R$ ${meta}</b>.<br>${c100<=meta?'<span class="ok">✅ Dentro da meta.</span>':'🔴 Passou da meta.'}</div></section>`;
+  // o que mais pesou / o que ajudou: classe do CMV em "de cada R$ 100" x média dos 3 meses antes
+  const cls=[...new Set(CLS.filter(x=>x.t==='CMV'&&(x.k===k||ant3.includes(x.k))).map(x=>x.c))].map(c=>{
+    const a=CLS.filter(x=>x.t==='CMV'&&x.c===c&&x.k===k).reduce((s,x)=>s+x.v,0), b=CLS.filter(x=>x.t==='CMV'&&x.c===c&&ant3.includes(x.k)).reduce((s,x)=>s+x.v,0);
+    return {c:({FLV:'Feira e Ceasa',BOMBONIERE:'Bomboniere',EMBALAGENS:'Embalagens'})[String(c).toUpperCase()]||c.charAt(0)+c.slice(1).toLowerCase(), a:m.fat?a/m.fat*100:0, b:f3?b/f3*100:0, v:a}; });
+  const pesou=cls.filter(x=>x.a-x.b>=0.5).sort((x,y)=>(y.a-y.b)-(x.a-x.b)).slice(0,3), ajudou=cls.filter(x=>x.b-x.a>=0.5).sort((x,y)=>(y.b-y.a)-(x.b-x.a)).slice(0,3);
+  if(pesou.length||ajudou.length) h+=`<section class="card rbs"><div class="rot">⚖️ Comparando com os 3 meses antes</div>
+    ${pesou.length?'<div class="frase">🔴 <b>Pesou mais:</b> '+pesou.map(x=>`${x.c} (R$ ${Math.round(x.a)} de cada R$ 100; antes R$ ${Math.round(x.b)})`).join(', ')+'.</div>':''}
+    ${ajudou.length?'<div class="frase">🟢 <b>Ajudou:</b> '+ajudou.map(x=>`${x.c} (R$ ${Math.round(x.a)}; antes R$ ${Math.round(x.b)})`).join(', ')+'.</div>':''}</section>`;
+  // compras do mês por tipo (de cada R$ 100)
+  const top=cls.filter(x=>x.v>0).sort((x,y)=>y.v-x.v).slice(0,8);
+  if(top.length) h+=`<section class="card rbs"><div class="rot">🧾 Onde foi o dinheiro da mercadoria em ${nm}</div>${barrasH(top.map(x=>({rot:x.c,v:x.v,txt:brl0(x.v)})))}</section>`;
+  const carnes=FORN.filter(x=>x.t==='CMV'&&x.c==='CARNES'&&x.k===k).sort((a,b)=>b.v-a.v).slice(0,8);
+  if(carnes.length) h+=`<section class="card rbs"><div class="rot">🥩 Carnes: de quem compramos</div>${barrasH(carnes.map(x=>({rot:x.f,v:x.v,txt:brl0(x.v)})))}</section>`;
+  // contas fixas e reforma
+  const cf=FORN.filter(x=>x.t==='CF'&&x.k===k).sort((a,b)=>b.v-a.v).slice(0,8);
+  h+=`<section class="card rbs"><div class="rot">🏠 Contas fixas em ${nm}</div><div class="big" style="font-size:34px">${brl0(m.CF)}</div>
+    ${cf.length?barrasH(cf.map(x=>({rot:x.f,v:x.v,txt:brl0(x.v)}))):''}</section>`;
+  $('c-rob').innerHTML=h; }
+let modoRb='atual', fatSel=null;
+function cartao(){   // aba do cartão de crédito Santander do restaurante, que fica com o Robson (Pedro 09/12)
+  const R=(D.ROBSON||[]).slice(1).filter(r=>r&&r[0]).map(r=>({b:r[0],m:data(r[1]),i:String(r[2]),d:r[3]===''||r[3]==null?null:data(r[3]),v:+r[4]||0,o:r[5]||''}));
+  const F=R.filter(x=>x.b==='cartao_fat'), C=R.filter(x=>x.b==='cartao'), el=$('ct-rob');
+  if(!F.length){ el.innerHTML='<section class="card rbs"><div class="frase">Os números do cartão aparecem na próxima atualização.</div></section>'; return; }
+  const feitas=C.filter(x=>x.d&&+x.d<=+HOJE&&!/^programado/.test(x.o)), ontem=new Date(+HOJE-864e5);
+  const dias=[...new Set(feitas.map(x=>+x.d))].sort((a,b)=>b-a);
+  const dOntem=dias.find(d=>d<=+ontem)||dias[0], DO=feitas.filter(x=>+x.d===dOntem), hoje=feitas.filter(x=>+x.d===+HOJE);
+  const rotD=d=>+d===+ontem?'ontem ('+dm(new Date(d))+')':+d===+HOJE?'hoje':SEML[new Date(d).getUTCDay()]+', '+dm(new Date(d));
+  const lista=xs=>'<ul class="lista">'+xs.sort((a,b)=>b.v-a.v).map(x=>`<li><span class="n">${x.i}<small>${x.o.replace(/^programado · /,'')}</small></span><span class="v">${brl0(x.v)}</span></li>`).join('')+'</ul>';
+  const tot=xs=>xs.reduce((s,x)=>s+x.v,0);
+  let h='';
+  if(hoje.length) h+=`<section class="card rbs"><div class="rot">🛒 Compras de hoje</div><div class="big">${brl0(tot(hoje))}</div>${lista(hoje)}</section>`;
+  if(dOntem) h+=`<section class="card rbs meq"><div class="rot">🛒 Compras de ${rotD(dOntem)}</div><div class="big">${brl0(tot(DO))}</div><div class="frase">${DO.length} ${DO.length===1?'compra':'compras'} no cartão.</div>${lista(DO)}</section>`;
+  const ab=F.find(x=>x.i==='aberta')||F[F.length-1], fech=F.filter(x=>x.i==='fechada').slice(-3), med=fech.length?tot(fech)/fech.length:0;
+  h+=`<section class="card rbs"><div class="rot">💳 Fatura que vence dia ${dm(ab.m)}</div><div class="big">${brl0(ab.v)}</div>
+    <div class="frase">gastos até agora. As últimas faturas ficaram em média <b>${brl0(med)}</b>.</div>
+    <div class="frase" style="font-size:14px;color:var(--tinta-2)">A fatura fecha dia 8 e vence dia 13.</div></section>`;
+  // compras por dia da fatura aberta e da anterior
+  const porDia={}; feitas.forEach(x=>{(porDia[+x.d]=porDia[+x.d]||[]).push(x);});
+  h+=`<section class="card"><h2 class="tit">Compras dia a dia</h2><div class="cap">Toque num dia para ver o que foi comprado</div>
+    <ul class="lista">${dias.slice(0,40).map(d=>`<li class="click" data-dia="${d}"><span class="n">${rotD(d)}<small>${porDia[d].length} ${porDia[d].length===1?'compra':'compras'}</small></span><span class="v">${brl0(tot(porDia[d]))}</span></li>`).join('')}</ul></section>`;
+  h+=`<section class="card rbs"><div class="rot">📅 Faturas</div>${barrasH(F.map(x=>({rot:'dia '+dm(x.m),v:x.v,txt:brl0(x.v)+(x.i==='aberta'?' até agora':''),cor:x.i==='aberta'?'var(--mostarda)':null})))}</section>`;
+  el.innerHTML=h;
+  el.querySelectorAll('[data-dia]').forEach(li=>li.onclick=()=>{const d=+li.dataset.dia; abreFolha(`<h2 class="tit">Compras de ${rotD(d)}</h2><div class="big" style="font-size:30px">${brl0(tot(porDia[d]))}</div>${lista(porDia[d].slice())}`);});
+}
+
+function robsonSimples(R){
+  const reais=v=>'R$ '+Math.round(v||0).toLocaleString('pt-BR'), mil=v=>'R$ '+Math.round((v||0)/1000).toLocaleString('pt-BR')+' mil';
+  const mes=d=>d.toLocaleDateString('pt-BR',{month:'long',timeZone:'UTC'});
+  const pag=R.filter(x=>x.b==='pag'), ks=[...new Set(pag.map(x=>+x.m))].sort((a,b)=>b-a);
+  const P=k=>{const o={}; pag.filter(x=>+x.m===k).forEach(x=>{o[x.i]=x;}); return i=>o[i]||{v:0};};
+  const A=P(ks[0]), F=P(ks[1]), M={}; R.filter(x=>x.b==='multa').forEach(x=>{M[x.i]=x.v;});
+  let h='';
+  if(ks[1]){   // último mês fechado: quanto recebe no dia 10
+    const d=F('saldo').d, ja=d&&+d<=+HOJE;
+    h+=`<section class="card rbs meq"><div class="rot">💰 ${ja?'Você recebeu no':'Você recebe no'} dia ${d?dm(d):'10'}</div>
+      <div class="big">${reais(F('saldo').v)}</div><div class="frase">É o seu pagamento de <b>${mes(new Date(ks[1]))}</b>.</div></section>`;
+  }
+  if(ks[0]){   // mês em andamento: vendas e bônus
+    const V=A('vendas').v, meta=A('meta_var').v||220000, p=Math.min(100,V/meta*100), ps=A('prev_saldo').v;
+    h+=`<section class="card rbs"><div class="rot">📈 ${mes(new Date(ks[0])).replace(/^./,c=>c.toUpperCase())} até agora</div>
+      <div class="big">${mil(V)}</div><div class="frase">de vendas.</div>
+      <div class="barra"><i style="width:${p}%;${V>=meta?'background:var(--ok)':''}"></i></div>
+      <div class="frase">${V>=meta?'<span class="ok">✅ Bônus garantido!</span> Passou de '+mil(meta)+'.':'Faltam <b>'+mil(meta-V)+'</b> para ganhar o bônus.'}</div>
+      ${A('prev_vendas').v?`<div class="frase" style="margin-top:12px">${ps>0?`Se continuar assim, no dia 10 você recebe uns <b>${reais(Math.round(ps/100)*100)}</b>.`:'Por enquanto, já saiu mais do que o mês rendeu.'}</div>`:''}</section>`;
+  }
+  if(M.falta!=null){   // multa ambiental
+    const n=M.n_dev||0;
+    h+=`<section class="card rbs"><div class="rot">🌳 Multa ambiental</div>
+      <div class="big">${mil(M.falta)}</div><div class="frase">ainda falta devolver ao Pedro.</div>
+      <div class="barra"><i style="width:${n/60*100}%"></i></div>
+      <div class="frase"><b>${n}</b> de 60 meses já devolvidos. Todo mês saem <b>R$ 3.000</b> do seu pagamento.</div></section>`;
+  }
+  $('rb-simples').innerHTML=h||'<section class="card rbs"><div class="frase">Os números aparecem na próxima atualização.</div></section>';
+}
+function robson(){
+  const R=(D.ROBSON||[]).slice(1).filter(r=>r&&r[0]).map(r=>({b:r[0],m:data(r[1]),i:String(r[2]),d:r[3]===''||r[3]==null?null:data(r[3]),v:+r[4]||0,o:r[5]||''}));
+  const simples=false;   // Pedro 09/12: Robson vê a versão completa, com valores redondos (brl0)
+  const brl=CFG.perfil==='robson'?brl0:window.brlCent;
+  document.querySelectorAll('#t-robson .rb-det').forEach(s=>s.style.display=simples?'none':'');
+  $('rb-simples').style.display=simples?'':'none';
+  if(simples) return robsonSimples(R);
+  document.querySelectorAll('#rb-modo button').forEach(b=>b.classList.toggle('on',b.dataset.r===modoRb));
+  const pagM=R.filter(x=>x.b==='pag'), meses=[...new Set(pagM.map(x=>+x.m))].sort((a,b)=>b-a);
+  const mk=modoRb==='ant'?meses[1]:meses[0], P={}; pagM.filter(x=>+x.m===mk).forEach(x=>{P[x.i]=x;});
+  const nomeM=d=>d?d.toLocaleDateString('pt-BR',{month:'long',timeZone:'UTC'}):'', mm=mk?new Date(mk):null, parcial=P.parcial&&P.parcial.v===1;
+  const g=k=>P[k]?P[k].v:0;
+  if(!mk){ $('rb-tit').textContent='Ainda sem dados'; $('rb-cap').textContent='Os números aparecem na próxima atualização do painel.'; ['rb-saldo','rb-saldo-n','rb-conta','rb-saiu','rb-falta','rb-falta-n','rb-multa','rb-mpag'].forEach(i=>$(i).innerHTML=''); return; }
+  $('rb-tit').textContent='Pagamento de '+nomeM(mm);
+  const pag10=P.saldo&&P.saldo.d?dm(P.saldo.d):'10';
+  if(parcial){
+    $('rb-cap').textContent=`Mês em andamento · vendas até ${P.vendas&&P.vendas.d?dm(P.vendas.d):'hoje'}`;
+    const ps=g('prev_saldo');
+    $('rb-saldo').innerHTML=`<span class="${ps<0?'down':''}">${brl(ps)}</span>`; $('rb-saldo').className='big'+(ps<0?' down':'');
+    $('rb-saldo-n').innerHTML=`Previsão do que você recebe no dia ${pag10}, se as vendas seguirem no ritmo de agora (${brl0(g('prev_vendas'))} no mês). O que ainda sair no mês também é descontado.`;
+  } else {
+    const s=g('saldo');
+    $('rb-cap').textContent='Mês fechado';
+    $('rb-saldo').textContent=brl(s); $('rb-saldo').className='big'+(s<0?' down':'');
+    $('rb-saldo-n').textContent=`Você recebe no dia ${pag10}.`;
+  }
+  const L=(t,v,cls,sub)=>`<li class="${cls||''}"><span class="n">${t}${sub?`<small>${sub}</small>`:''}</span><span class="v ${v<0?'down':''}">${brl(v)}</span></li>`;
+  const bonusTxt=g('bonus')?`entrou: vendas passaram de ${brl0(g('meta_var'))}`:(parcial?`entra se o mês passar de ${brl0(g('meta_var'))} · faltam ${brl0(g('falta_bonus'))}`:`não entrou: vendas abaixo de ${brl0(g('meta_var'))}`);
+  $('rb-conta').innerHTML=L('Vendas'+(parcial?' até agora':' do mês'),g('vendas'),'sub')+
+    L(`Fixo: ${pct(g('fixo_pct'),0)} das vendas`,g('v_fixo'),'sub')+
+    L(`Bônus: ${pct(g('var_pct'),0)}`,g('v_var'),'sub',bonusTxt)+
+    L('= Seu pagamento'+(parcial?' até agora':' do mês'),g('devido'),'res')+
+    L('(−) O que já saiu',-g('saiu'),'sub','veja a lista abaixo')+
+    L('= '+(parcial?'Saldo até agora':'Você recebe'),g('saldo'),'res',parcial?'o mês ainda não fechou':'');
+  const S=R.filter(x=>x.b==='saiu'&&+x.m===mk);
+  $('rb-saiu-tit').textContent='O que já saiu em '+nomeM(mm);
+  $('rb-saiu-cap').textContent=S.length?`${S.length} itens · ${brl(g('saiu'))} · Unimed e devolução das multas entram todo mês`:'';
+  $('rb-saiu').innerHTML=S.length?S.map(x=>`<li><span class="n">${x.i}<small>${x.d?dm(x.d):''}</small></span><span class="v">${brl(x.v)}</span></li>`).join(''):'<li><span class="n">Nada saiu ainda neste mês</span></li>';
+  const M={}; R.filter(x=>x.b==='multa').forEach(x=>{M[x.i]=x;});
+  const mv=k=>M[k]?M[k].v:0;
+  $('rb-falta').textContent=brl(mv('falta'));
+  $('rb-falta-n').textContent=`${mv('n_dev')} de 60 parcelas de R$ 3.000 devolvidas (contando a deste mês).`;
+  $('rb-multa').innerHTML=L('Total pago pelo restaurante',mv('pago'),'','desde nov/2025')+L('Total devolvido',mv('devolvido'),'',`${mv('n_dev')} de 60 parcelas`)+L('= Em aberto',mv('falta'),'res');
+  const MP=R.filter(x=>x.b==='multa_pag');
+  $('rb-mpag').innerHTML=MP.length?MP.map(x=>`<li><span class="n">${x.i}<small>${x.d?dmy(x.d):''} · ${x.o}</small></span><span class="v">${brl(x.v)}</span></li>`).join(''):'<li><span class="n">Nenhum pagamento</span></li>';
 }
 
 // ---------- resultado (DRE) e caixa: PRIVADO, blocos DRE_MES e RETIRADA ----------
@@ -1209,13 +1428,13 @@ function caixa(){
   if($('x-sair')) $('x-sair').onclick = () => { localStorage.removeItem(CHAVE+':pin'); localStorage.removeItem(CHAVE+':dados'); location.reload(); };
 }
 
-const TIT={resumo:'Resumo',vendas:'Vendas',custos:'Custos',contas:'Contas',caixa:'Caixa e DRE',pendencias:'Pendências'};
+const TIT={resumo:'Resumo',vendas:'Vendas',custos:'Custos',contas:'Contas',caixa:'Caixa e DRE',pendencias:'Pendências',robson:'Pagamento e multas',reforma:'Reforma',cartao:'Cartão Santander'};
 function troca(t){ aba=t; document.querySelectorAll('.tela').forEach(x=>x.classList.toggle('on',x.id==='t-'+t));
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
-  $('tela-tit').textContent=TIT[t]; $('meses').style.display=$('comp').style.display=(t==='contas'||t==='pendencias'?'none':'');
+  $('tela-tit').textContent=TIT[t]; $('meses').style.display=$('comp').style.display=(t==='contas'||t==='pendencias'||t==='robson'||t==='cartao'?'none':'');
   if(t!=='resumo') $('comp').style.display='none';
   scrollTo({top:0}); desenha(); }
-function desenha(){ ({resumo,vendas,custos,contas,caixa,pendencias})[aba](); animaNum(); }
+function desenha(){ ({resumo,vendas,custos,contas,caixa,pendencias,robson,reforma,cartao})[aba](); animaNum(); }
 function tudo(){ chips(); faixa(); desenha(); }
 
 // mini gráfico (linha ou barras) para a faixa do topo; o.meta = linha tracejada; destaque no último/primeiro
@@ -1319,6 +1538,7 @@ document.querySelectorAll('#v-modo button').forEach(b=>b.onclick=()=>{modoV=b.da
 document.querySelectorAll('#c-tipo button').forEach(b=>b.onclick=()=>{tipoCusto=b.dataset.t;custos();});
 document.querySelectorAll('#k-modo button').forEach(b=>b.onclick=()=>{modoK=b.dataset.k;contas();});
 document.querySelectorAll('#p-modo button').forEach(b=>b.onclick=()=>{modoP=b.dataset.p;pendencias();});
+document.querySelectorAll('#rb-modo button').forEach(b=>b.onclick=()=>{modoRb=b.dataset.r;robson();animaNum();});
 document.querySelectorAll('#d-modo button').forEach(b=>b.onclick=()=>{modoD=b.dataset.d;caixa();});
 document.querySelectorAll('#g-modo button').forEach(b=>b.onclick=()=>{modoG=b.dataset.g;caixa();});
 if(document.querySelectorAll('#nav button').length>=7) $('nav').classList.add('n7');
