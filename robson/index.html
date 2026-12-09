@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#103D66">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -142,6 +143,12 @@ nav button.on::after{content:"";width:18px;height:3px;border-radius:2px;backgrou
 .capa input{width:220px;font:700 28px Inter,sans-serif;letter-spacing:.4em;text-align:center;padding:12px 10px 12px 20px;border-radius:14px;border:1px solid rgba(239,236,217,.3);background:rgba(239,236,217,.08);color:#fff;outline:none}
 .capa button{border:0;background:var(--mostarda);color:var(--azul);font:700 15px Inter,sans-serif;padding:12px 34px;border-radius:99px;cursor:pointer}
 .capa .erro{color:#f3b2a2}
+.capa .login{display:flex;flex-direction:column;align-items:center;gap:10px;margin:8px 0 4px}
+.capa .login input{width:260px;font:500 16px Inter,sans-serif;letter-spacing:normal;text-align:left;padding:12px 14px;margin:0}
+.capa .login button{margin-top:6px}
+.capa .lk{color:var(--creme);opacity:.75;font-size:13px;text-decoration:underline;background:none;border:0;padding:6px;cursor:pointer;font-weight:500}
+.conta{text-align:center;margin:-4px 0 18px;font-size:12px;color:var(--tinta-2)}
+.conta .sair{margin:6px 4px 0}
 .capa .assina{position:absolute;bottom:calc(18px + var(--sab));font-size:11px;opacity:.5;letter-spacing:.08em}
 .giro{width:26px;height:26px;border:3px solid rgba(239,236,217,.25);border-top-color:var(--mostarda);border-radius:50%;animation:g 1s linear infinite}
 @keyframes g{to{transform:rotate(360deg)}}
@@ -387,6 +394,7 @@ body.tv main.entra{animation:entra .7s ease}
         <div class="tot" id="c-total" style="margin-bottom:12px"></div>
         <div id="c-graf"></div>
       </section>
+      <section class="card" id="c-obra" style="display:none"></section>
       <section class="card">
         <h2 class="tit" id="cls-tit">CMV por classe</h2><div class="cap" id="cls-cap"></div>
         <div class="leg"><span><i class="sw" style="background:var(--azul)"></i>Mês escolhido</span><span><i class="sw" style="background:var(--mostarda)"></i>Média dos 3 meses antes</span></div>
@@ -402,7 +410,7 @@ body.tv main.entra{animation:entra .7s ease}
     <!-- CONTAS -->
     <div class="tela" id="t-contas">
       <section class="card">
-        <div class="seg claro" id="k-modo"><button data-k="hoje" class="on">Hoje</button><button data-k="atras">Atrasadas</button><button data-k="sete">7 dias</button><button data-k="contas">30 dias</button><button data-k="dividas">Dívidas</button></div>
+        <div class="seg claro" id="k-modo"><button data-k="hoje" class="on">Hoje</button><button data-k="atras">Atrasadas</button><button data-k="sete">7 dias</button><button data-k="contas">30 dias</button><button data-k="fiado">Fiado</button><button data-k="dividas">Dívidas</button></div>
         <div class="filtros" id="k-filtro"></div><div id="k-lista"></div>
       </section>
     </div>
@@ -431,10 +439,6 @@ body.tv main.entra{animation:entra .7s ease}
         <h2 class="tit" id="d-graf-tit">Resultado mês a mês</h2><div class="cap" id="d-graf-cap">Quanto sobrou (verde) ou faltou (vermelho) no caixa em cada mês · toque num mês</div>
         <div id="d-graf"></div>
       </section>
-      <section class="card" style="text-align:center">
-        <div class="nota">Este aparelho está liberado com PIN.</div>
-        <button class="sair" id="x-sair">Bloquear este aparelho</button>
-      </section>
     </div>
     <!-- PENDÊNCIAS (só perfil com PIN): tiradas do grupo dos sócios -->
     <div class="tela" id="t-pendencias">
@@ -445,6 +449,7 @@ body.tv main.entra{animation:entra .7s ease}
       </section>
     </div>
     <div class="rodape" id="rodape"></div>
+    <div class="conta" id="conta" style="display:none"></div>
   </main>
 
   <nav id="nav">
@@ -467,13 +472,69 @@ body.tv main.entra{animation:entra .7s ease}
 </div>
 <script>
 // ---------- Espia.AI: configuração do cliente, PIN e carga dos dados ----------
-const CFG = {"id": "robson", "perfil": "equipe", "api": "https://script.google.com/macros/s/AKfycbx5z4N0OR0cZvxVnMlGT3g8NTX8UE-mHXct40BmhT8jHq5_yo9TT1_4Y4uwXiJiZQ8/exec", "telas": ["resumo", "vendas", "custos", "contas"], "pin": false, "ocultar": []};           // cliente + perfil (gerado pelo build)
-const CHAVE = 'espiaai:' + CFG.id + ':' + CFG.perfil;
-let D = null;
+const CFG = {"id": "robson", "perfil": "login", "api": "https://script.google.com/macros/s/AKfycbx5z4N0OR0cZvxVnMlGT3g8NTX8UE-mHXct40BmhT8jHq5_yo9TT1_4Y4uwXiJiZQ8/exec", "telas": ["resumo", "vendas", "custos", "contas", "caixa", "pendencias"], "pin": false, "ocultar": [], "mostrar": [], "login": true, "perfis": {"equipe": {"telas": ["resumo", "vendas", "custos", "contas"], "ocultar": [], "mostrar": [], "pin": false}, "socios": {"telas": ["resumo", "vendas", "custos", "contas", "caixa", "pendencias"], "ocultar": [], "mostrar": ["contas:fiado", "custos:obra"], "pin": false}, "gerencia": {"telas": ["resumo", "vendas", "custos", "contas"], "ocultar": ["contas:dividas"], "mostrar": ["contas:fiado", "custos:obra"], "pin": false}}};           // cliente + perfil (gerado pelo build); com login, todos os perfis vêm em CFG.perfis
+const KS = 'espiaai:' + CFG.id + ':sessao';   // sessão do login: {t, u, nome, perfil}
+let CHAVE = 'espiaai:' + CFG.id + ':' + CFG.perfil;
+let D = null, SESS = null;
 const capa = document.getElementById('capa'), capaC = document.getElementById('capa-c');
-document.querySelectorAll('#nav button').forEach(b => { if (!CFG.telas.includes(b.dataset.t)) b.remove(); });
-document.querySelectorAll('.tela').forEach(t => { if (!CFG.telas.includes(t.id.slice(2))) t.remove(); });
-(CFG.ocultar||[]).filter(x=>x.startsWith('contas:')).forEach(x=>{ const b=document.querySelector(`#k-modo button[data-k="${x.slice(7)}"]`); if(b) b.remove(); });   // sub-abas escondidas no perfil
+function aplicaPerfil(){   // tira do app as telas e sub-abas que o perfil não vê (uma vez, antes de desenhar)
+  if (CFG.login) { Object.assign(CFG, CFG.perfis[SESS.perfil] || {telas:[]}, {perfil: SESS.perfil}); CHAVE = 'espiaai:' + CFG.id + ':u:' + SESS.u; }
+  document.querySelectorAll('#nav button').forEach(b => { if (!CFG.telas.includes(b.dataset.t)) b.remove(); });
+  document.querySelectorAll('.tela').forEach(t => { if (!CFG.telas.includes(t.id.slice(2))) t.remove(); });
+  ['contas:fiado','custos:obra'].filter(x=>!(CFG.mostrar||[]).includes(x)).forEach(x=>{ if(x==='contas:fiado') document.querySelector('#k-modo button[data-k="fiado"]')?.remove(); });   // extras só nos perfis que pedem
+  (CFG.ocultar||[]).filter(x=>x.startsWith('contas:')).forEach(x=>{ const b=document.querySelector(`#k-modo button[data-k="${x.slice(7)}"]`); if(b) b.remove(); });   // sub-abas escondidas no perfil
+  if (CFG.login) { const c = document.getElementById('conta'); c.style.display = '';
+    c.innerHTML = `Entrou como <b>${esc(SESS.nome)}</b><br><button class="sair" id="sair-1">Sair</button><button class="sair" id="sair-t">Sair de todos os aparelhos</button>`;
+    document.getElementById('sair-1').onclick = () => sair('sair');
+    document.getElementById('sair-t').onclick = () => { if (confirm('Sair de todos os aparelhos? Vai precisar da senha de novo em todos.')) sair('sair_todos'); }; }
+}
+// ---------- login (usuário e senha de cada pessoa) ----------
+function aparelho(){ const u = navigator.userAgent;
+  return (/iphone/i.test(u)?'iPhone':/ipad/i.test(u)?'iPad':/android/i.test(u)?'Android':/windows/i.test(u)?'Windows':/mac/i.test(u)?'Mac':'Outro')
+    + ' · ' + (/edg/i.test(u)?'Edge':/crios|chrome/i.test(u)?'Chrome':/safari/i.test(u)?'Safari':/firefox/i.test(u)?'Firefox':''); }
+async function post(corpo){   // senha vai por dentro (POST), nunca no endereço
+  const r = await fetch(CFG.api, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({ap: aparelho()}, corpo))});
+  return r.json(); }
+function limpaLocal(){ Object.keys(localStorage).filter(k => k.startsWith('espiaai:' + CFG.id + ':')).forEach(k => localStorage.removeItem(k)); }
+async function sair(acao){ try { if (SESS) await post({acao, t: SESS.t}); } catch (e) {} limpaLocal(); location.reload(); }
+function limpaD(x){ if (typeof x === 'string') return x.replace(/[<>"]/g, c => ({'<':'‹','>':'›','"':'”'}[c]));
+  if (Array.isArray(x)) return x.map(limpaD); if (x && typeof x === 'object') { const o = {}; for (const k in x) o[k] = limpaD(x[k]); return o; } return x; }
+function esc(t){ return String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function telaLogin(msg, primeiro){
+  capa.style.display = '';
+  capaC.innerHTML = `<div class="msg ${msg?'erro':''}">${msg ? esc(msg) : (primeiro ? 'Digite seu usuário e toque em "Mandar código". O código chega no seu WhatsApp; depois crie sua senha.' : 'Entre com seu usuário e senha.')}</div>
+    <form class="login" id="lg" autocomplete="on">
+      <input name="u" placeholder="Usuário" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+      ${primeiro ? '<button type="button" class="lk" id="lg-pede">Mandar código no meu WhatsApp</button><input name="c" placeholder="Código" autocomplete="one-time-code" autocapitalize="characters" autocorrect="off" spellcheck="false" required>' : ''}
+      <input name="s" type="password" placeholder="${primeiro ? 'Crie uma senha (mínimo 8)' : 'Senha'}" autocomplete="${primeiro ? 'new-password' : 'current-password'}" required>
+      ${primeiro ? '<input name="s2" type="password" placeholder="Repita a senha" autocomplete="new-password" required>' : ''}
+      <button>${primeiro ? 'Criar senha e entrar' : 'Entrar'}</button>
+    </form>
+    <button class="lk" id="lg-troca">${primeiro ? 'Já tenho senha' : 'Primeiro acesso ou esqueci a senha'}</button>`;
+  document.getElementById('lg-troca').onclick = () => telaLogin('', !primeiro);
+  const f = document.getElementById('lg'); f.u.focus();
+  if (primeiro) document.getElementById('lg-pede').onclick = async () => {
+    const u = f.u.value.trim().toLowerCase(); if (!u) { f.u.focus(); return; }
+    const b = document.getElementById('lg-pede'); b.disabled = true; b.textContent = 'Pedindo...';
+    try { const j = await post({acao:'pedir_codigo', u}); b.textContent = '✓ Pedido feito'; capaC.querySelector('.msg').textContent = j.msg || 'O código chega no seu WhatsApp em até 5 minutos.'; capaC.querySelector('.msg').classList.remove('erro'); f.c.focus(); }
+    catch (e) { b.disabled = false; b.textContent = 'Mandar código no meu WhatsApp'; } };
+  f.onsubmit = async ev => { ev.preventDefault();
+    const u = f.u.value.trim().toLowerCase(), s = f.s.value;
+    if (primeiro && s.length < 8) return telaLogin('A senha precisa ter pelo menos 8 caracteres.', true);
+    if (primeiro && s !== f.s2.value) return telaLogin('As duas senhas não são iguais.', true);
+    const corpo = primeiro ? {acao:'primeiro', u, c: f.c.value, s} : {acao:'entrar', u, s};
+    capaC.innerHTML = '<div class="giro"></div>';
+    try { const j = await post(corpo);
+      if (!j.ok) return telaLogin(j.msg || 'Não deu certo. Tente de novo.', primeiro || j.erro === 'primeiro');
+      entrou(j);
+    } catch (e) { telaLogin('Sem conexão. Tente de novo em instantes.', primeiro); } };
+}
+function entrou(j){
+  limpaLocal();
+  SESS = {t: j.t, u: j.usuario, nome: j.nome, perfil: j.perfil};
+  localStorage.setItem(KS, JSON.stringify(SESS));
+  aplicaPerfil(); D = limpaD(j.dados); localStorage.setItem(CHAVE+':dados', JSON.stringify(D)); roda();
+}
 function pedePin(msg){
   capaC.innerHTML = `<div class="msg ${msg?'erro':''}">${msg||'Digite o PIN para liberar este aparelho'}</div>
     <input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" style="margin:12px 0 16px">
@@ -505,6 +566,18 @@ function roda(){
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', roda, {once:true}); return; }
   capa.style.display='none'; setTimeout(mostraInstala, 1500); const s=document.createElement('script'); s.textContent=document.getElementById('principal').textContent; document.body.appendChild(s); }
 async function busca(primeira){
+  if (CFG.login) {
+    if (!SESS) return telaLogin();
+    try {
+      const j = await post({acao:'dados', t: SESS.t});
+      if (!j.ok) { if (j.erro === 'login') { limpaLocal(); SESS = null; D = null; return location.reload(); } throw new Error(j.erro); }
+      if (j.perfil !== SESS.perfil || j.nome !== SESS.nome) { SESS.perfil = j.perfil; SESS.nome = j.nome; localStorage.setItem(KS, JSON.stringify(SESS)); return location.reload(); }
+      const novo = JSON.stringify(j.dados), velho = localStorage.getItem(CHAVE+':dados');
+      localStorage.setItem(CHAVE+':dados', novo);
+      if (!D) { D = limpaD(j.dados); roda(); } else if (novo !== velho) location.reload();
+    } catch (e) { if (!D) capaC.innerHTML = '<div class="msg erro">Sem conexão. Tente de novo em instantes.</div><button onclick="location.reload()">Tentar de novo</button>'; }
+    return;
+  }
   const pin = localStorage.getItem(CHAVE+':pin');
   if (CFG.pin && !pin) return pedePin();
   try {
@@ -513,14 +586,21 @@ async function busca(primeira){
     if (!j.ok) { if (j.erro === 'pin') { localStorage.removeItem(CHAVE+':pin'); localStorage.removeItem(CHAVE+':dados'); return pedePin(j.msg || 'PIN incorreto'); } throw new Error(j.erro); }
     const novo = JSON.stringify(j.dados), velho = localStorage.getItem(CHAVE+':dados');
     localStorage.setItem(CHAVE+':dados', novo);
-    if (!D) { D = j.dados; roda(); } else if (novo !== velho) location.reload();
+    if (!D) { D = limpaD(j.dados); roda(); } else if (novo !== velho) location.reload();
   } catch (e) {
     if (!D) capaC.innerHTML = '<div class="msg erro">Sem conexão. Tente de novo em instantes.</div><button onclick="location.reload()">Tentar de novo</button>';
   }
 }
 (function inicio(){
-  const guardado = localStorage.getItem(CHAVE+':dados');
-  if (guardado && (!CFG.pin || localStorage.getItem(CHAVE+':pin'))) { D = JSON.parse(guardado); roda(); }
+  if (CFG.login) {
+    Object.keys(localStorage).filter(k => /:(equipe|socios|gerencia)(:|$)/.test(k)).forEach(k => localStorage.removeItem(k));   // restos do app antigo (PIN e dados sem login)
+    try { SESS = JSON.parse(localStorage.getItem(KS) || 'null'); } catch (e) { SESS = null; }
+    if (SESS) { aplicaPerfil(); const g = localStorage.getItem(CHAVE+':dados'); if (g) { D = limpaD(JSON.parse(g)); roda(); } }
+  } else {
+    aplicaPerfil();
+    const guardado = localStorage.getItem(CHAVE+':dados');
+    if (guardado && (!CFG.pin || localStorage.getItem(CHAVE+':pin'))) { D = limpaD(JSON.parse(guardado)); roda(); }
+  }
   busca();
   // app aberto em segundo plano no celular não recarrega sozinho: busca de novo ao voltar e a cada 5 min
   let ultima = Date.now();
@@ -612,7 +692,7 @@ const CLS = CLS0.filter(x=>!x.f), FORN = CLS0.filter(x=>x.f&&!x.det), ITENS = CL
 const AGORA = new Date(), HOJE = new Date(Date.UTC(AGORA.getFullYear(),AGORA.getMonth(),AGORA.getDate()));
 const dmy = d => dm(d)+(d.getUTCFullYear()!==HOJE.getUTCFullYear()?'/'+String(d.getUTCFullYear()).slice(2):'');
 // blocos do PRIVADO (app com PIN): linha com o nome do bloco na 1ª coluna, depois as linhas até uma linha vazia
-function bloco(nome){ const raw=(D&&D.PRIVADO)||[], i=raw.findIndex(r=>r&&r[0]===nome); if(i<0) return [];
+function bloco(nome,aba){ const raw=(D&&D[aba||'PRIVADO'])||[], i=raw.findIndex(r=>r&&r[0]===nome); if(i<0) return [];
   const h=raw[i], out=[]; for(let j=i+1;j<raw.length&&raw[j]&&raw[j][0]!==''&&raw[j][0]!=null;j++) out.push(Object.fromEntries(h.map((k,c)=>[k,raw[j][c]]))); return out; }
 const META_CMV = +R['Meta CMV %']||35;
 const METAS = {CMV:META_CMV, CMO:+R['Meta CMO %']||25, CF:+R['Meta CF %']||15, CV:+R['Meta CV %']||10};
@@ -826,6 +906,18 @@ function custos(){
   if(!m.parcial && lin.length){ const mud=lin.map(l=>({c:l.c,d:l.a-l.b})).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d))[0], top=lin[0];
     fr.push(`<p>Em ${MESL[m.d.getUTCMonth()]}: <b>${top.c}</b> é a maior classe (${totA?pct(top.a/totA*100):''} do ${NT}). ${mud&&Math.abs(mud.d)>=100?`Quem mais ${mud.d>0?'subiu':'caiu'} contra a média dos 3 meses antes: <b>${mud.c}</b> (${mud.d>0?'+':'−'}${brl0(Math.abs(mud.d))}).`:''}</p>`); }
   $('an-txt').innerHTML=fr.join('');
+  obra();
+}
+// Reforma: já pago na obra e o que falta pagar (bloco REFORMA no fim da aba CMV_CLASSES; mesma conta do fechamento)
+function obra(){
+  const el=$('c-obra'), RF=bloco('REFORMA','CMV_CLASSES');
+  if(!(CFG.mostrar||[]).includes('custos:obra')||tipoCusto!=='INV'||!RF.length){ el.style.display='none'; return; }
+  const g=t=>RF.find(x=>x.REFORMA===t)||{}, pago=g('pago'), falta=g('total_falta'), FL=RF.filter(x=>x.REFORMA==='falta');
+  el.style.display='';
+  el.innerHTML=`<h2 class="tit">A obra</h2><div class="cap">Reforma e equipamentos desde o começo da obra</div>
+    <div class="g2" style="margin:10px 0"><div class="mini"><span class="rot">Já pago na obra</span><b>${brl0(+pago.valor||0)}</b><span class="nota">${pago.obs||''}</span></div>
+    <div class="mini"><span class="rot">Falta pagar</span><b class="${+falta.valor?'down':'up'}">${brl0(+falta.valor||0)}</b><span class="nota">${falta.obs||''}</span></div></div>
+    ${FL.length?`<div class="dia"><span>O que falta pagar</span><b>${brl(+falta.valor||0)}</b></div><ul class="lista">${FL.map(x=>`<li><span class="n">${x.item}<small>${x.obs||''}</small></span><span class="v">${brl(+x.valor||0)}</span></li>`).join('')}</ul>`:'<div class="nota">Nada em aberto. 👍</div>'}`;
 }
 
 const IND=[['','Todas'],['CMV','CMV'],['CMO','CMO'],['CF','CF'],['CV','CV'],['INV','Reforma'],['DIVIDA','Dívidas'],['PL','Sócios']];
@@ -842,7 +934,15 @@ function parcMes(x,d){   // valor da parcela deste mês no lugar do em aberto (P
   return `<span class="v neu">–<small>nada este mês</small></span>`; }
 function contas(){
   document.querySelectorAll('#k-modo button').forEach(b=>b.classList.toggle('on',b.dataset.k===modoK));
-  $('k-filtro').style.display=modoK==='dividas'?'none':'';
+  $('k-filtro').style.display=modoK==='dividas'||modoK==='fiado'?'none':'';
+  if(modoK==='fiado'){   // fiado em aberto por fornecedor (bloco FIADO no fim da aba CMV_CLASSES; Pedro 08/12)
+    const F=bloco('FIADO','CMV_CLASSES').map(x=>({f:x.fornecedor,v:+x.valor||0})).sort((a,b)=>b.v-a.v), t=F.reduce((s,x)=>s+x.v,0);
+    $('k-lista').innerHTML=F.length?`<div class="g2" style="margin-bottom:10px"><div class="mini"><span class="rot">Fiado em aberto</span><b class="down">${brl0(t)}</b><span class="nota">${F.length} fornecedor${F.length===1?'':'es'}</span></div></div>
+      <ul class="lista">${F.map(x=>`<li><span class="n">${x.f}</span><span class="v">${brl(x.v)}<small>${t?pct(x.v/t*100):''}</small></span></li>`).join('')}</ul>
+      <div class="nota" style="margin-top:14px">Quanto devemos no caderno de cada fornecedor: compras fiadas menos o que já foi pago.</div>`
+      :'<div class="nota">Nenhum fiado em aberto. 👍</div>';
+    return;
+  }
   const fz=c=>c['Forma']?`<span class="tag forma">${c['Forma']}</span>`:'';   // forma de pagamento com fundo próprio (Pedro 07/12)
   if(modoK==='atras'){   // aba Atrasadas: tudo que passou do dia e não foi pago (Pedro 07/12)
     const A=filtroK(tab('CONTAS_PROX').filter(c=>+c['Valor']&&c['Obs']==='atrasada')).sort((a,b)=>data(a['Data'])-data(b['Data']));
@@ -1025,7 +1125,7 @@ function caixa(){
       $('d-graf').insertAdjacentHTML('beforeend','<div class="nota" style="margin-top:4px">* ano em andamento, até hoje</div>'); }
     else grafSinal('d-graf', L.map((x,j)=>({v:modoG==='op'?x.op:x.fin,rot:MES[x.d.getUTCMonth()],fraco:x.parcial,sel:modoD==='mes'&&j===i})), (it,j)=>{ const kk=chave(L[j].d), mi=MESES.findIndex(mm=>chave(mm.d)===kk); if(mi>=0){sel=mi; modoD='mes'; tudo();} });
   }
-  $('x-sair').onclick = () => { localStorage.removeItem(CHAVE+':pin'); localStorage.removeItem(CHAVE+':dados'); location.reload(); };
+  if($('x-sair')) $('x-sair').onclick = () => { localStorage.removeItem(CHAVE+':pin'); localStorage.removeItem(CHAVE+':dados'); location.reload(); };
 }
 
 const TIT={resumo:'Resumo',vendas:'Vendas',custos:'Custos',contas:'Contas',caixa:'Caixa e DRE',pendencias:'Pendências'};
