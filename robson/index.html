@@ -1163,7 +1163,7 @@ function caixa(){
   $('x-saldo').textContent = brl(tot); $('x-saldo').className='big '+(tot>=0?'up':'down');
   $('x-bancos').innerHTML = [['Sicoob','Saldo Sicoob'],['Santander','Saldo Santander'],['Aplicado','Saldo aplicado Santander']].map(([n,k])=>
     `<div class="mini"><span class="rot">${n}</span><b class="${P[k]==null||P[k]===''?'':(+P[k]>=0?'up':'down')}">${P[k]==null||P[k]===''?'–':brl0(P[k])}</b></div>`).join('');
-  const da=P['Data aplicação']; $('x-saldo-n').textContent = 'Última leitura dos bancos (de hora em hora, 6h às 22h) · Santander já inclui a ContaMax · aplicado = CDB DI (saldo bruto, conferido no internet banking'+(da?' em '+hora(da).slice(0,5):'')+')';
+  const da=P['Data aplicação']; $('x-saldo-n').textContent = 'Última leitura dos bancos (de hora em hora, 6h às 22h) · Santander já inclui a ContaMax · aplicado = CDB DI (saldo bruto, vem do banco'+(da?' '+hora(da):'')+')';
   const L=DRE(); document.querySelectorAll('#d-modo button').forEach(b=>b.classList.toggle('on',b.dataset.d===modoD));
   if(L.length){
     const k=chave(MESES[sel].d), i=Math.max(0,L.findIndex(x=>chave(x.d)===k)), fech=L.filter(x=>!x.parcial), ult=fech[fech.length-1];
