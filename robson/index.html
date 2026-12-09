@@ -67,6 +67,30 @@ main{padding:14px 14px 10px;display:grid;gap:12px}
 .tile .v.alto{color:var(--alerta)}
 .tag{display:inline-block;font-size:10.5px;font-weight:600;background:var(--creme);color:var(--tinta-2);border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:middle;letter-spacing:0;text-transform:none}
 .tag.parcial{background:#f6e3c0;color:var(--mostarda-esc)}
+/* meta da equipe: o quadro em destaque do Resumo */
+.meq{border:2px solid var(--mostarda);background:linear-gradient(160deg,color-mix(in srgb,var(--mostarda) 16%,var(--card)),var(--card) 70%)}
+.meq .topo{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.meq .selo{font-size:13px;font-weight:700;border-radius:99px;padding:5px 12px;white-space:nowrap}
+.meq .selo.sim{background:#dcefe3;color:var(--ok)}.meq .selo.nao{background:#f6dcd5;color:var(--alerta)}
+.meq .big.sim{color:var(--ok)}.meq .big.nao{color:var(--alerta)}
+.meq .sems{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0 4px}
+.meq .sems div{text-align:center;border-radius:10px;padding:6px 2px;background:color-mix(in srgb,var(--creme) 55%,transparent);font-size:11px;color:var(--tinta-2)}
+.meq .sems b{display:block;font-size:15px}.meq .sems b.sim{color:var(--ok)}.meq .sems b.nao{color:var(--alerta)}
+.meq .regua{position:relative;height:14px;border-radius:99px;margin:14px 0 22px;background:linear-gradient(90deg,var(--ok) 0 var(--m),var(--alerta) var(--m) 100%);opacity:.9}
+.meq .regua i{position:absolute;top:-6px;width:4px;height:26px;border-radius:3px;background:var(--tinta);transform:translateX(-50%);box-shadow:0 0 0 2px var(--card)}
+.meq .regua span{position:absolute;top:18px;font-size:11px;color:var(--tinta-2);transform:translateX(-50%);white-space:nowrap}
+.meq .placar{margin-top:14px;padding-top:12px;border-top:1px dashed var(--linha)}
+.meq .placar .pl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 8px}
+.meq .placar .pl div{border-radius:12px;padding:8px;text-align:center;font-size:12px;color:var(--tinta-2)}
+.meq .placar .pl b{display:block;font-size:30px;line-height:1.1}
+.meq .placar .s{background:#dcefe3}.meq .placar .s b{color:var(--ok)}.meq .placar .n{background:#f6dcd5}.meq .placar .n b{color:var(--alerta)}
+.meq .pontos{display:flex;flex-wrap:wrap;gap:3px}.meq .pontos i{width:9px;height:9px;border-radius:2px}
+@keyframes meqEntra{0%{transform:translateY(-40px) scale(.96);opacity:0}60%{transform:translateY(6px) scale(1.01);opacity:1}100%{transform:none}}
+@keyframes meqBrilho{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--mostarda) 70%,transparent)}50%{box-shadow:0 0 0 10px color-mix(in srgb,var(--mostarda) 0%,transparent)}}
+.meq.novo{animation:meqEntra .7s ease-out,meqBrilho 1.6s ease-in-out .7s infinite;cursor:pointer}
+.meq .aviso{display:none;background:var(--mostarda);color:var(--azul);font-weight:700;font-size:13px;border-radius:10px;padding:7px 10px;margin:-2px 0 10px;text-align:center}
+.meq.novo .aviso{display:block}
+.meq .agora{margin-top:10px;padding-top:10px;border-top:1px dashed var(--linha);font-size:14px}
 .tag.forma{margin:0 6px 0 0;background:#dbe7f3;color:var(--azul,#103D66);font-weight:600}
 .leg{display:flex;gap:14px;font-size:12px;color:var(--tinta-2);margin:-4px 0 6px;flex-wrap:wrap}
 .leg span{display:inline-flex;align-items:center;gap:6px}
@@ -472,7 +496,7 @@ body.tv main.entra{animation:entra .7s ease}
 </div>
 <script>
 // ---------- Espia.AI: configuração do cliente, PIN e carga dos dados ----------
-const CFG = {"id": "robson", "perfil": "login", "api": "https://script.google.com/macros/s/AKfycbx5z4N0OR0cZvxVnMlGT3g8NTX8UE-mHXct40BmhT8jHq5_yo9TT1_4Y4uwXiJiZQ8/exec", "telas": ["resumo", "vendas", "custos", "contas", "caixa", "pendencias"], "pin": false, "ocultar": [], "mostrar": [], "login": true, "perfis": {"equipe": {"telas": ["resumo", "vendas", "custos", "contas"], "ocultar": [], "mostrar": [], "pin": false}, "socios": {"telas": ["resumo", "vendas", "custos", "contas", "caixa", "pendencias"], "ocultar": [], "mostrar": ["contas:fiado", "custos:obra"], "pin": false}, "gerencia": {"telas": ["resumo", "vendas", "custos", "contas"], "ocultar": ["contas:dividas"], "mostrar": ["contas:fiado", "custos:obra"], "pin": false}}};           // cliente + perfil (gerado pelo build); com login, todos os perfis vêm em CFG.perfis
+const CFG = {"id": "robson", "perfil": "login", "api": "https://script.google.com/macros/s/AKfycbx5z4N0OR0cZvxVnMlGT3g8NTX8UE-mHXct40BmhT8jHq5_yo9TT1_4Y4uwXiJiZQ8/exec", "telas": ["resumo", "vendas", "custos", "contas", "caixa", "pendencias"], "pin": false, "ocultar": [], "mostrar": [], "meta_equipe": {"titulo": "Meta da equipe", "bonus": "R$ 50 por semana", "inicio": "2027-02-13", "inicio_texto": "em fevereiro de 2027 (1º pagamento no sábado 13/02)"}, "login": true, "perfis": {"equipe": {"telas": ["resumo", "vendas", "custos", "contas"], "ocultar": [], "mostrar": [], "pin": false}, "socios": {"telas": ["resumo", "vendas", "custos", "contas", "caixa", "pendencias"], "ocultar": [], "mostrar": ["contas:fiado", "custos:obra"], "pin": false}, "gerencia": {"telas": ["resumo", "vendas", "custos", "contas"], "ocultar": ["contas:dividas"], "mostrar": ["contas:fiado", "custos:obra"], "pin": false}}};           // cliente + perfil (gerado pelo build); com login, todos os perfis vêm em CFG.perfis
 const KS = 'espiaai:' + CFG.id + ':sessao';   // sessão do login: {t, u, nome, perfil}
 let CHAVE = 'espiaai:' + CFG.id + ':' + CFG.perfil;
 let D = null, SESS = null;
@@ -715,7 +739,36 @@ function chips(){
   if(on) box.scrollLeft = on.offsetLeft - box.clientWidth/2 + on.clientWidth/2;
 }
 
+// META DA EQUIPE: CMV das 4 últimas semanas fechadas (seg–dom) dentro da meta = bônus no sábado (Programa de Bonificação)
+function metaEquipe(){
+  if(!$('c-meq')){ const b=document.createElement('section'); b.className='card meq'; b.id='c-meq'; b.style.display='none'; $('t-resumo').prepend(b); }
+  const box=$('c-meq'), p=R['Meta equipe: CMV %'], me=CFG.meta_equipe||{};
+  if(p==null||p===''||!me.bonus){ box.style.display='none'; return; }
+  const meta=+R['Meta CMV %']||35, bateu=+p<=meta, ini=data(R['Meta equipe: início']), fim=data(R['Meta equipe: corte']), pago=data(R['Meta equipe: pago em']);
+  const valendo = !me.inicio || pago>=data(me.inicio);
+  const sems=String(R['Meta equipe: semanas']||'').split('|').filter(Boolean).map(x=>{const [d,v]=x.split(/:(?=[^:]*$)/);return {d:data(d),v:v===''?null:+v};});
+  box.style.display='';
+  const lo=Math.min(25,Math.floor(+p)-2), hi=Math.max(45,Math.ceil(+p)+2), pos=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));
+  const pl=String(R['Meta equipe: placar']||''), ns=(pl.match(/S/g)||[]).length, nn=(pl.match(/N/g)||[]).length;
+  // lugar: embaixo de Vendas; resultado novo (corte novo ainda não visto neste aparelho) sobe para o topo e pisca até tocar
+  const kv=CHAVE+':meq_visto', novo=localStorage.getItem(kv)!==String(R['Meta equipe: corte']);
+  const tela=$('t-resumo'), vendas=tela.querySelector('section.card:not(.meq)');
+  if(novo) tela.prepend(box); else vendas.after(box);
+  box.classList.toggle('novo',novo);
+  box.onclick = novo ? ()=>{ localStorage.setItem(kv,String(R['Meta equipe: corte'])); box.onclick=null; box.classList.remove('novo'); vendas.after(box); } : null;
+  box.innerHTML=`<div class="aviso">🔔 Resultado novo da meta! Toque para ver.</div><div class="topo"><div class="rot">${esc(me.titulo||'Meta da equipe')}</div>
+      <span class="selo ${bateu?'sim':'nao'}">${bateu?'✓ Bateu':'✗ Não bateu'}</span></div>
+    <div class="big ${bateu?'sim':'nao'}">${pct(p)}</div>
+    <div class="regua" style="--m:${pos(meta)}%"><i style="left:${pos(+p)}%"></i><span style="left:${pos(meta)}%">meta ${pct(meta)}</span></div>
+    <div class="nota">Últimas 4 semanas: ${dm(ini)} a ${dm(fim)}.</div>
+    ${valendo?`<div class="nota" style="margin-top:4px"><b>${bateu?`Bônus de ${esc(me.bonus)} no sábado ${dm(pago)}.`:`Sem bônus no sábado ${dm(pago)}.`}</b></div>`:''}
+    <div class="sems">${sems.map(x=>`<div>${dm(x.d)}<b class="${x.v!=null&&x.v<=meta?'sim':'nao'}">${pct(x.v)}</b></div>`).join('')}</div>
+    ${pl?`<div class="placar"><div class="rot">Placar de ${esc(R['Meta equipe: ano']||'')}</div>
+      <div class="pl"><div class="s"><b>${ns}</b>semana${ns===1?'':'s'} bateu</div><div class="n"><b>${nn}</b>semana${nn===1?'':'s'} não bateu</div></div>
+      <div class="pontos">${[...pl].map(c=>`<i style="background:var(${c==='S'?'--ok':'--alerta'})"></i>`).join('')}</div></div>`:''}`;
+}
 function resumo(){
+  metaEquipe();
   const m=MESES[sel], c=mesComp(sel), dias=diasDoMes(m).filter(x=>x.v>0);
   // mês em andamento: compara com o mesmo número de dias de venda do mês de comparação
   const base = c ? (m.parcial ? diasDoMes(c).filter(x=>x.v>0).slice(0,dias.length).reduce((s,x)=>s+x.v,0) : c.fat) : 0;
