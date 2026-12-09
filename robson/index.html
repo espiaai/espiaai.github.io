@@ -502,7 +502,15 @@ let CHAVE = 'espiaai:' + CFG.id + ':' + CFG.perfil;
 let D = null, SESS = null;
 const capa = document.getElementById('capa'), capaC = document.getElementById('capa-c');
 function aplicaPerfil(){   // tira do app as telas e sub-abas que o perfil não vê (uma vez, antes de desenhar)
-  if (CFG.login) { Object.assign(CFG, CFG.perfis[SESS.perfil] || {telas:[]}, {perfil: SESS.perfil}); CHAVE = 'espiaai:' + CFG.id + ':u:' + SESS.u; }
+  // "Ver como" (Pedro 09/12): sócio abre ?ver=<perfil> e vê o app exatamente como aquele perfil vê (só muda a tela, os dados são os mesmos)
+  const ver = CFG.login && SESS.perfil === 'socios' ? new URLSearchParams(location.search).get('ver') : null;
+  const comoPerfil = ver && ver !== 'socios' && CFG.perfis[ver] ? ver : SESS && SESS.perfil;
+  if (CFG.login) { Object.assign(CFG, CFG.perfis[comoPerfil] || {telas:[]}, {perfil: comoPerfil}); CHAVE = 'espiaai:' + CFG.id + ':u:' + SESS.u; }
+  if (CFG.login && comoPerfil !== SESS.perfil && !document.getElementById('ver-como')) {
+    const b = document.createElement('div'); b.id = 'ver-como';
+    b.style.cssText = 'position:sticky;top:0;z-index:999;background:#f5c542;color:#1a1a1a;font:600 14px system-ui,sans-serif;padding:8px 12px;text-align:center';
+    b.innerHTML = `Vendo como o perfil <b>${esc(comoPerfil)}</b> · <a href="./" style="color:#1a1a1a">voltar ao meu</a>`;
+    document.body.prepend(b); }
   document.querySelectorAll('#nav button').forEach(b => { if (!CFG.telas.includes(b.dataset.t)) b.remove(); });
   document.querySelectorAll('.tela').forEach(t => { if (!CFG.telas.includes(t.id.slice(2))) t.remove(); });
   ['contas:fiado','custos:obra'].filter(x=>!(CFG.mostrar||[]).includes(x)).forEach(x=>{ if(x==='contas:fiado') document.querySelector('#k-modo button[data-k="fiado"]')?.remove(); });   // extras só nos perfis que pedem
