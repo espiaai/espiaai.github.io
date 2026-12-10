@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cardápio do Robson</title>
+<meta name="claude:search" content="App de teste para montar o cardápio do dia de um restaurante self-service no tablet. A cozinheira toca nos pratos do dia, marca o que vai na marmitex e nas saladas, e vê há quantos dias cada prato não sai. Os pratos de todo dia já vêm marcados. Gera as listas do Instagram, do WhatsApp e as folhas da cozinha. Tem duas versões para comparar: uma igual à folha de papel e outra por grupos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cozinha de casa, calma, letra grande, nada técnico
+   IDEA: a prancheta da Mara virou tela; mesmas linhas, mesmo marca-texto laranja
+   PICTURE: a própria lista de pratos, cartões grandes como fichas
+   COLOUR and TYPE: azul Robson #103D66, mostarda #E5AF56, creme; Oswald nos títulos, Nunito Sans no texto
+   LAYOUT: passos no topo, grupos em grade, um botão grande embaixo */
+:root{color-scheme:light;--az:#103D66;--mo:#E5AF56;--cr:#EFECD9;--ow:#FBF4E4;--ink:#1d2430;--mut:#5d6573;--ok:#2f7a3d;--av:#a5640c;--lar:#F5B76A}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ow);color:var(--ink);font:18px/1.45 "Nunito Sans",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+header{background:var(--az);color:var(--cr);padding:14px max(4vw,14px)}
+h1{font:500 30px/1.1 Oswald,Impact,sans-serif;margin:0;letter-spacing:.5px}
+.sub{color:var(--mo);font-size:17px;margin-top:2px}
+.ver{display:flex;gap:8px;margin-top:10px}
+.ver button{flex:1;min-height:44px;border-radius:10px;border:2px solid var(--mo);background:transparent;color:var(--cr);font:700 16px "Nunito Sans",sans-serif}
+.ver button.on{background:var(--mo);color:var(--az)}
+nav{display:flex;gap:6px;padding:10px max(4vw,14px);background:var(--cr);position:sticky;top:0;z-index:2}
+nav button{flex:1;min-height:52px;border:0;border-radius:10px;background:#fff;color:var(--az);font:700 16px "Nunito Sans",sans-serif;line-height:1.1}
+nav button.on{background:var(--az);color:#fff}
+nav small{display:block;font-weight:400;font-size:13px}
+main{padding:14px max(4vw,14px) 120px;max-width:1040px;margin:0 auto}
+h2{font:500 24px Oswald,sans-serif;color:var(--az);margin:22px 0 8px}
+.dica{color:var(--mut);font-size:16px;margin:0 0 10px}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.card{background:#fff;border:2px solid #d6cfb4;border-radius:12px;padding:0;display:flex;flex-direction:column}
+.card.on{border-color:var(--az)}
+.card.mx{border-color:var(--av);box-shadow:inset 0 0 0 2px var(--lar)}
+.topo{display:flex;gap:10px;align-items:center;width:100%;min-height:60px;border:0;background:transparent;text-align:left;padding:8px 12px;font:700 17px "Nunito Sans",sans-serif;color:var(--ink);border-radius:10px}
+.card.on .topo{background:var(--az);color:#fff;border-radius:9px 9px 0 0}
+.ck{width:30px;height:30px;border-radius:8px;border:2.5px solid currentColor;flex:none;display:flex;align-items:center;justify-content:center;font-size:20px}
+.topo span.t{flex:1}
+.quando{display:block;font-size:14px;color:var(--mut);font-weight:400}
+.card.on .quando{color:var(--cr)}
+.verde{color:var(--ok)!important}.amar{color:#b06d00!important}.card.on .amar{color:var(--mo)!important}
+.corpo{padding:8px 10px 10px;display:flex;flex-direction:column;gap:8px}
+.vars{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:44px;border-radius:22px;border:2px solid var(--az);background:#fff;color:var(--az);padding:6px 12px;font:700 15px "Nunito Sans",sans-serif;text-align:left}
+.chip.on{background:var(--az);color:#fff}
+.bmx{min-height:44px;border-radius:10px;border:2px dashed var(--av);background:#fff;color:#7a4a05;font:700 15px "Nunito Sans",sans-serif}
+.bmx.on{background:var(--lar);border-style:solid;color:#3d2604}
+.mais{min-height:60px;border-radius:12px;border:2px dashed #c9c2a8;background:transparent;color:var(--az);font:700 16px "Nunito Sans",sans-serif}
+.combo{background:var(--cr);border-radius:12px;padding:10px 14px;margin:8px 0 4px;font-size:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.combo button{min-height:44px;border-radius:10px;border:2px solid var(--az);background:#fff;color:var(--az);font:700 15px "Nunito Sans",sans-serif;padding:0 12px}
+.row{display:flex;align-items:flex-start;gap:12px;background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:8px;border:2px solid transparent}
+.row.on{border-color:var(--az)}
+.row .ckA{width:44px;height:44px;border-radius:10px;border:3px solid var(--az);flex:none;display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff;background:#fff}
+.row.on .ckA{background:var(--az)}
+.nm{flex:1}.nm b{display:block;font-size:19px}
+.novo{display:flex;gap:8px;margin:6px 0 4px}
+.novo input{flex:1;min-height:52px;font:18px "Nunito Sans",sans-serif;border-radius:10px;border:2px solid #c9c2a8;padding:0 12px;background:#fff}
+.novo button,.big{min-height:52px;border-radius:10px;border:0;background:var(--az);color:#fff;font:700 17px "Nunito Sans",sans-serif;padding:0 16px}
+.rodape{position:fixed;left:0;right:0;bottom:0;background:var(--ow);border-top:2px solid var(--cr);padding:10px max(4vw,14px)}
+.rodape .big{width:100%;max-width:1040px;display:block;margin:0 auto;font-size:20px;min-height:60px}
+.arte{background:var(--mo);border-radius:14px;padding:16px;margin-bottom:14px}
+.arte h3{font:500 28px Oswald,sans-serif;color:var(--az);margin:0;text-align:center}
+.arte .dt{text-align:center;color:var(--az);font-weight:700;margin-bottom:8px}
+.arte .bx{background:var(--ow);border-radius:10px;padding:10px 14px;margin-top:8px}
+.arte h4,.folha h4{font:500 18px Oswald,sans-serif;color:#8a5a14;margin:0 0 4px}
+.arte ul,.folha ul{margin:0;padding-left:20px;columns:2;column-gap:20px}
+.folha{background:#fff;border:1px solid #ccc;border-radius:4px;padding:18px 22px;margin-bottom:14px;font-size:16px}
+.folha h3{font:500 24px Oswald,sans-serif;margin:0 0 2px;color:#111}
+.folha h4{color:#111;margin-top:10px}
+.folha .mxt{background:var(--lar);padding:0 4px;border-radius:3px}
+.dois{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.copiar{background:#fff;color:var(--az);border:2px solid var(--az);margin-top:8px;width:100%}
+.vazio{color:var(--mut);font-style:italic}
+.aviso{background:#fff3d6;border-radius:10px;padding:10px 14px;font-size:16px;margin:10px 0}
+.gh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:22px 0 8px}.gh h2{margin:0}
+.prev{font-size:15px;color:var(--mut);background:#fff;border-radius:20px;padding:4px 12px}.prev.baixo{color:#8a3b00;background:#ffe9cc}.prev.alto{color:#7a5800;background:#fff3c4}
+.bsug{margin-left:auto;min-height:44px;border-radius:10px;border:2px solid var(--mo);background:var(--mo);color:var(--az);font:700 15px "Nunito Sans",sans-serif;padding:0 14px}
+.cmv{background:#fff;border:2px solid var(--cr);border-radius:12px;padding:10px 14px;font-size:16px;margin-bottom:12px}
+.brec{min-height:44px;border-radius:10px;border:2px solid #c9c2a8;background:#fff;color:var(--ink);font:700 15px "Nunito Sans",sans-serif;text-align:left;padding:6px 12px}
+.brec.tem{border-color:var(--az);background:#eef3f8;color:var(--az)}
+.recbox{display:flex;flex-direction:column;gap:8px;background:var(--cr);border-radius:10px;padding:8px}
+.tag{min-height:44px;border-radius:22px;border:2px solid #8a7a50;background:#fff;color:#4a3d18;padding:6px 12px;font:700 15px "Nunito Sans",sans-serif}
+.tag.on{background:#4a3d18;color:#fff;border-color:#4a3d18}.tag.ok{background:var(--az);color:#fff;border-color:var(--az)}
+.rectx{min-height:48px;font:17px "Nunito Sans",sans-serif;border-radius:10px;border:2px solid #c9c2a8;padding:0 12px}
+.rtag{font-weight:800;color:#000;letter-spacing:.3px}.rtx{color:#000}
+.folha li{margin-bottom:3px;break-inside:avoid}.folha .fdt{color:#555;font-size:14px;margin-bottom:4px}
+.folha.adi{border:2px solid #000}.folha{color:#000}.folha h4{color:#000!important;border-bottom:1px solid #000}
+.resumo{background:var(--az);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.rtit{font:500 26px Oswald,sans-serif;color:var(--mo);text-transform:capitalize}
+.nums{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:6px;font-size:17px}.nums b{font-size:24px;color:var(--mo)}
+.imprimir{width:100%;min-height:64px;font-size:21px;background:var(--mo);color:var(--az);margin-bottom:12px}
+.sec{font:500 22px Oswald,sans-serif;color:var(--az);margin:26px 0 8px;border-bottom:2px solid var(--cr)}
+@media(max-width:600px){.arte ul,.folha ul{columns:1}h1{font-size:26px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Cardápio do Robson</h1>
+  <div class="sub" id="sub">Carregando…</div>
+  <div class="ver"><button id="vA">Versão A · igual à folha</button><button id="vB">Versão B · por grupos</button></div>
+</header>
+<nav id="nav"></nav>
+<main id="main"><p class="vazio">Carregando os pratos…</p></main>
+<div class="rodape"><button class="big" id="seg">Próximo</button></div>
+<script>
+{
+const DIAS=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const PASSOS=[['quentes','1 · Pratos quentes'],['saladas','2 · Saladas'],['pronto','3 · Pronto']];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=i=>document.getElementById(i);
+let D=null,ver='B',passo='quentes',S={A:null,B:null},abertos={},recAberto={};
+const TAGS=['Cuba grande','Funda','Potinho','Já tem','Fazer pouco','Aos poucos','Ver receita','À parte'];
+const ADI=['Fazer chancliche','Cozinhar beterraba','Fazer base do strogonoff','Aumentar grão-de-bico para homus','Fazer dorê a mais'];
+function recTxt(id){const r=(st().rec||{})[id];if(!r)return '';return [...(r.t||[]),(r.x||'').trim()].filter(Boolean).join(' · ')}
+const amanha=(()=>{const d=new Date();d.setDate(d.getDate()+1);if(d.getDay()===0)d.setDate(d.getDate()+1);return d})();
+const dataTxt=amanha.toLocaleDateString('pt-BR');
+const chave='cardapio3-'+amanha.getFullYear()+'-'+(amanha.getMonth()+1)+'-'+amanha.getDate();
+const st=()=>S[ver];
+function salvar(){try{localStorage.setItem(chave,JSON.stringify({ver,S}))}catch(e){}}
+function novoEstado(v){const s={sel:{},mx:{},novos:[]};
+  if(v==='B'){for(const p of D.pratos){for(const x of p.vars)if(x.fixo)s.sel[x.nome]=true;if(p.mxfixo&&p.vars.some(x=>x.fixo))s.mx[p.id]=true}}
+  else{for(const l of D.linhas)for(const o of l.opcoes)if(o.fixo)s.sel[o.nome]=true}
+  return s}
+function carregar(){try{const j=JSON.parse(localStorage.getItem(chave)||'null');if(j){ver=j.ver||'B';S=j.S||S}}catch(e){}
+  for(const v of ['A','B']){if(!S[v])S[v]=novoEstado(v);S[v].rec=S[v].rec||{};S[v].adi=S[v].adi||[]}}
+function dias(datas){if(!datas||!datas.length)return null;const u=new Date(datas[datas.length-1]+'T12:00:00');return Math.round((amanha-u)/864e5)}
+function quando(datas,fixo){const n=dias(datas);if(n===null)return '<span class="quando">prato novo</span>';
+  if(fixo)return '<span class="quando">sai todo dia</span>';
+  if(n<=1)return '<span class="quando amar">saiu ontem</span>';
+  if(n<=3)return '<span class="quando amar">saiu há '+n+' dias</span>';
+  if(n>=14)return '<span class="quando verde">faz '+n+' dias que não sai</span>';
+  return '<span class="quando">saiu há '+n+' dias</span>'}
+
+/* ---------- VERSÃO B ---------- */
+function pratosB(tipo){const r=D.pratos.filter(p=>p.tipo===tipo);
+  for(const n of st().novos)if(n.tipo===tipo)r.push({id:'novo:'+n.nome,tipo,grupo:'Pratos novos',nome:n.nome,vars:[{nome:n.nome,rot:'',datas:[],arte:tipo==='quentes'?'Pratos quentes':'Saladas da casa'}]});
+  return r}
+const cardOn=p=>p.vars.some(v=>st().sel[v.nome]);
+function cardB(p){const on=cardOn(p),mx=on&&st().mx[p.id];const todasDatas=[...new Set(p.vars.flatMap(v=>v.datas||[]))].sort();const fixo=p.vars.some(v=>v.fixo);
+  let h='<div class="card'+(on?' on':'')+(mx?' mx':'')+'"><button class="topo" data-a="card" data-id="'+esc(p.id)+'"><span class="ck">'+(on?'✓':'')+'</span><span class="t">'+esc(p.nome)+quando(todasDatas,fixo)+'</span></button>';
+  if(on){h+='<div class="corpo">';
+    if(p.vars.length>1)h+='<div class="vars">'+p.vars.map(v=>'<button class="chip'+(st().sel[v.nome]?' on':'')+'" data-a="var" data-id="'+esc(p.id)+'" data-v="'+esc(v.nome)+'">'+(st().sel[v.nome]?'✓ ':'')+esc(v.rot||v.nome)+'</button>').join('')+'</div>';
+    if(p.tipo==='quentes'||p.vars.some(v=>v.vm))h+='<button class="bmx'+(mx?' on':'')+'" data-a="mx" data-id="'+esc(p.id)+'">'+(mx?'🍱 Vai na marmitex':'Pôr na marmitex')+'</button>';
+    const rt=recTxt(p.id),ab=recAberto[p.id],r=st().rec[p.id]||{t:[],x:''};
+    h+='<button class="brec'+(rt?' tem':'')+'" data-a="rec" data-id="'+esc(p.id)+'">📝 '+(rt?esc(rt):'Recado para a cozinha')+'</button>';
+    if(ab)h+='<div class="recbox"><div class="vars">'+TAGS.map(t=>'<button class="tag'+((r.t||[]).includes(t)?' on':'')+'" data-a="tag" data-id="'+esc(p.id)+'" data-v="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div><input class="rectx" data-id="'+esc(p.id)+'" value="'+esc(r.x||'')+'" placeholder="Outro recado: escreva ou fale" enterkeyhint="done"><button class="tag ok" data-a="rec" data-id="'+esc(p.id)+'">Pronto</button></div>';
+    h+='</div>'}
+  return h+'</div>'}
+function telaB(tipo){const ps=pratosB(tipo);const gs=[...D.grupos[tipo],'Pratos novos'];
+  let h=cmv()+'<p class="dica">O que sai todo dia já vem marcado, inclusive na marmitex: toque para tirar se faltar. Toque num prato para pôr. Se ele tiver jeitos diferentes, escolha embaixo. "Sugerir" completa o grupo com o que faz tempo que não sai.</p>';
+  for(const g of gs){const lg=ps.filter(p=>p.grupo===g);if(!lg.length)continue;
+    lg.sort((a,b)=>(b.vezes||0)-(a.vezes||0));
+    const k=tipo+g,lim=8,vis=abertos[k]?lg:lg.filter((p,i)=>i<lim||cardOn(p));
+    const pv=D.previsto[tipo+':'+g],n=lg.filter(cardOn).length;
+    const meta=pv?'<span class="prev'+(n<pv.min?' baixo':n>pv.max?' alto':'')+'">'+n+' marcado'+(n===1?'':'s')+' · costuma ter '+(pv.min===pv.max?pv.media:pv.min+' a '+pv.max)+'</span>':'<span class="prev">'+n+' marcado'+(n===1?'':'s')+'</span>';
+    h+='<div class="gh"><h2>'+esc(g)+'</h2>'+meta+(g!=='Pratos novos'?'<button class="bsug" data-a="sug" data-id="'+esc(k)+'" data-t="'+tipo+'" data-g="'+esc(g)+'">✨ Sugerir</button>':'')+'</div><div class="grade">'+vis.map(cardB).join('')+(lg.length>vis.length||abertos[k]?'<button class="mais" data-a="mais" data-id="'+esc(k)+'">'+(abertos[k]?'Mostrar menos':'Ver mais '+(lg.length-vis.length)+' pratos já feitos')+'</button>':'')+'</div>'+combo(lg)}
+  return h+blocoAdi()+novoForm(tipo)}
+function blocoAdi(){const a=st().adi;return '<h2>Adiantar</h2><p class="dica">O que a cozinha deve deixar pronto para outro prato ou para amanhã. Vai no fim da folha da cozinha.</p><div class="vars">'+
+  [...new Set([...ADI,...a])].map(t=>'<button class="tag'+(a.includes(t)?' on':'')+'" data-a="adi" data-v="'+esc(t)+'">'+(a.includes(t)?'✓ ':'')+esc(t)+'</button>').join('')+
+  '</div><form class="novo" data-k="adi"><input name="n" placeholder="Ex.: Cozinhar beterraba" autocomplete="off" enterkeyhint="done"><button>Pôr</button></form>'}
+function sugerir(tipo,g){const lg=D.pratos.filter(p=>p.tipo===tipo&&p.grupo===g),pv=D.previsto[tipo+':'+g],alvo=pv?pv.media:1;
+  let n=lg.filter(cardOn).length;
+  const cand=lg.filter(p=>!cardOn(p)&&(p.vezes||0)>=2).sort((a,b)=>(dias(b.vars[0].datas)??0)-(dias(a.vars[0].datas)??0));
+  for(const p of cand){if(n>=alvo)break;st().sel[p.vars[0].nome]=true;n++}
+  if(n<alvo&&!cand.length)return}
+function cmv(){const e=escolhidos(),F=D.fichas||{},c=e.filter(x=>F[x.nome]&&F[x.nome].cmv!=null);
+  if(!c.length)return '<div class="cmv">CMV médio do cardápio: <b>—</b> · ainda não tem ficha técnica de nenhum dos '+e.length+' pratos marcados</div>';
+  const m=c.reduce((s,x)=>s+F[x.nome].cmv,0)/c.length;
+  return '<div class="cmv">CMV médio do cardápio: <b>'+(m*100).toFixed(1).replace('.',',')+'%</b> · calculado com '+c.length+' de '+e.length+' pratos (os outros ainda sem ficha técnica)</div>'}
+function combo(lg){const sel=new Set(Object.keys(st().sel).filter(k=>st().sel[k]));const nomes=new Set(lg.flatMap(p=>p.vars.map(v=>v.nome)));
+  for(const [a,b,n] of D.combos||[]){for(const [x,y] of [[a,b],[b,a]])if(nomes.has(x)&&sel.has(x)&&!sel.has(y)&&D.pratos.some(p=>p.vars.some(v=>v.nome===y)))
+    return '<div class="combo">🔗 <span><b>'+esc(x)+'</b> costuma sair junto com <b>'+esc(y)+'</b> ('+n+' vezes)</span><button data-a="poe" data-v="'+esc(y)+'">Pôr também</button></div>'}
+  return ''}
+
+/* ---------- VERSÃO A ---------- */
+function telaA(tipo){let h='<p class="dica">Igual à folha. O que sai todo dia já vem marcado. Toque no quadrado para marcar ou tirar a linha, e na variação do dia.</p>';let g0='';
+  for(const l of D.linhas.filter(x=>x.tipo===tipo)){
+    const gr=l.grupo==='Escritos à mão'?'Outros pratos que já saíram':'Linhas da folha';
+    if(gr!==g0){g0=gr;h+='<h2>'+gr+'</h2>'}
+    const on=l.opcoes.some(o=>st().sel[o.nome])||st().sel['L:'+l.id],mx=on&&st().mx['L:'+l.id];
+    const rot=l.grupo==='Escritos à mão'?l.rotulo.replace('Escritos à mão · ',''):l.rotulo;
+    h+='<div class="row'+(on?' on':'')+'"'+(mx?' style="border-color:var(--av);background:#fff6e8"':'')+'><button class="ckA" data-a="linha" data-id="'+esc(l.id)+'" aria-label="Marcar '+esc(rot)+'">'+(on?'✓':'')+'</button><div class="nm"><b>'+esc(rot)+'</b>';
+    if(on){h+='<div class="vars" style="margin-top:6px">'+l.opcoes.map(o=>'<button class="chip'+(st().sel[o.nome]?' on':'')+'" data-a="selA" data-id="'+esc(o.nome)+'">'+esc(o.nome)+'</button>').join('')+'</div>';
+      if(tipo==='quentes')h+='<button class="bmx'+(mx?' on':'')+'" style="margin-top:8px" data-a="mxA" data-id="'+esc(l.id)+'">'+(mx?'🍱 Vai na marmitex':'Pôr na marmitex')+'</button>'}
+    h+='</div></div>'}
+  const nv=st().novos.filter(n=>n.tipo===tipo);
+  if(nv.length)h+='<h2>Pratos novos</h2>'+nv.map(n=>'<div class="row'+(st().sel[n.nome]?' on':'')+'"><button class="ckA" data-a="selA" data-id="'+esc(n.nome)+'">'+(st().sel[n.nome]?'✓':'')+'</button><div class="nm"><b>'+esc(n.nome)+'</b></div></div>').join('');
+  return h+novoForm(tipo)}
+
+function novoForm(tipo){return '<h2>Prato novo</h2><p class="dica">Escreva, ou toque no microfone do teclado do iPad e fale.</p><form class="novo" data-t="'+tipo+'"><input name="n" placeholder="Ex.: Moqueca de tilápia" autocomplete="off" enterkeyhint="done"><button>Pôr</button></form>'}
+
+/* ---------- SAÍDAS ---------- */
+// cada item escolhido: {nome, arte (seção da arte), cozinha (grupo da folha), mx, tipo}
+function escolhidos(){const r=[];
+  if(ver==='B'){for(const t of ['quentes','saladas'])for(const p of pratosB(t))for(const v of p.vars)if(st().sel[v.nome])r.push({nome:v.nome,arte:v.arte||p.grupo,cozinha:p.grupo,mx:!!st().mx[p.id],tipo:t,rec:recTxt(p.id),recT:((st().rec[p.id]||{}).t||[]),recX:((st().rec[p.id]||{}).x||'').trim()})}
+  else{for(const l of D.linhas)for(const o of l.opcoes)if(st().sel[o.nome]&&!r.some(x=>x.nome===o.nome))r.push({nome:o.nome,arte:o.grupo,cozinha:l.grupo==='Escritos à mão'?'Outros':l.rotulo,mx:!!st().mx['L:'+l.id],tipo:l.tipo});
+    for(const n of st().novos)if(st().sel[n.nome])r.push({nome:n.nome,arte:n.tipo==='quentes'?'Pratos quentes':'Saladas da casa',cozinha:'Pratos novos',mx:false,tipo:n.tipo})}
+  return r}
+function agrupa(l,campo){const g={};for(const x of l)(g[x[campo]]=g[x[campo]]||[]).push(x);return g}
+function blocoArte(tit,g){const ks=Object.keys(g);return '<div class="arte"><h3>'+tit+'</h3><div class="dt">'+DIAS[amanha.getDay()]+' · '+dataTxt+'</div>'+(ks.length?ks.map(k=>'<div class="bx"><h4>'+esc(k)+'</h4><ul>'+g[k].map(x=>'<li>'+esc(x.nome)+'</li>').join('')+'</ul></div>').join(''):'<div class="bx vazio">Nada marcado.</div>')+'</div>'}
+function blocoFolha(tit,g){const ks=Object.keys(g);return '<div class="folha"><h3>Cozinha · '+tit+'</h3><div class="fdt">'+DIAS[amanha.getDay()]+' · '+dataTxt+'</div>'+ks.map(k=>'<h4>'+esc(k)+'</h4><ul>'+g[k].map(x=>'<li>'+esc(x.nome)+recFolha(x)+'</li>').join('')+'</ul>').join('')+'</div>'}
+function recFolha(x){const t=(x.recT||[]).map(v=>' <b class="rtag">('+esc(v.toUpperCase())+')</b>').join('');return t+(x.recX?' <span class="rtx">– '+esc(x.recX)+'</span>':'')}
+function recTexto(x){return (x.recT||[]).map(v=>' ('+v.toUpperCase()+')').join('')+(x.recX?' – '+x.recX:'')}
+function blocoAdiFolha(){const a=st().adi||[];return a.length?'<div class="folha adi"><h3>⏩ Adiantar</h3><ul style="columns:1">'+a.map(t=>'<li>☐ '+esc(t)+'</li>').join('')+'</ul></div>':''}
+function texto(tit,g,marca){return tit+' · '+DIAS[amanha.getDay()]+' '+dataTxt+'\n'+Object.entries(g).map(([k,v])=>'\n'+k.toUpperCase()+'\n'+v.map(x=>'• '+x.nome+(marca?recTexto(x):'')).join('\n')).join('\n')}
+function telaPronto(){const e=escolhidos(),q=e.filter(x=>x.tipo==='quentes'),s=e.filter(x=>x.tipo==='saladas'),nm=e.filter(x=>x.mx).length,nr=new Set(e.filter(x=>x.rec).map(x=>x.rec+x.cozinha)).size,na=(st().adi||[]).length;
+  return '<div class="resumo"><div class="rtit">'+DIAS[amanha.getDay()]+', '+dataTxt+'</div><div class="nums"><span><b>'+q.length+'</b> pratos quentes</span><span><b>'+s.length+'</b> saladas</span><span><b>'+nm+'</b> na marmitex</span><span><b>'+nr+'</b> recado'+(nr===1?'':'s')+'</span><span><b>'+na+'</b> para adiantar</span></div></div>'+
+  '<button class="big imprimir" data-a="imprimir">🖨️ Mandar as folhas para imprimir</button><p id="imp" class="aviso" style="display:none"></p>'+
+  cmv()+'<div class="sec">Folhas da cozinha</div><div class="dois">'+blocoFolha('Pratos quentes',agrupa(q,'cozinha'))+blocoFolha('Saladas',agrupa(s,'cozinha'))+'</div>'+blocoAdiFolha()+
+  '<div class="sec">Instagram e WhatsApp</div><p class="dica">As artes coloridas saem do que já existe no Claude do restaurante, com estas listas.</p>'+blocoArte('Cardápio do dia',agrupa(q,'arte'))+blocoArte('Marmitex',agrupa(e.filter(x=>x.mx),'arte'))+blocoArte('Saladas',agrupa(s,'arte'))+
+  '<button class="big copiar" data-a="copiar">Copiar tudo</button><p id="cop" class="dica"></p>'}
+
+function desenhar(){
+  $('sub').textContent='Montando para '+DIAS[amanha.getDay()]+', '+dataTxt;
+  $('vA').classList.toggle('on',ver==='A');$('vB').classList.toggle('on',ver==='B');
+  const e=escolhidos(),nq=e.filter(x=>x.tipo==='quentes').length,ns=e.filter(x=>x.tipo==='saladas').length,nm=e.filter(x=>x.mx).length;
+  const cont={quentes:nq+' marcados · '+nm+' 🍱',saladas:ns+' marcadas',pronto:'conferir'};
+  $('nav').innerHTML=PASSOS.map(([k,t])=>'<button data-p="'+k+'" class="'+(passo===k?'on':'')+'">'+t+'<small>'+cont[k]+'</small></button>').join('');
+  $('main').innerHTML=passo==='pronto'?telaPronto():(ver==='A'?telaA(passo):telaB(passo));
+  const i=PASSOS.findIndex(x=>x[0]===passo);$('seg').textContent=i<2?'Próximo: '+PASSOS[i+1][1].slice(4):'Voltar ao começo';
+  salvar()}
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!D)return;
+  if(b.id==='vA'||b.id==='vB'){ver=b.id==='vA'?'A':'B';return desenhar()}
+  if(b.dataset.p){passo=b.dataset.p;scrollTo(0,0);return desenhar()}
+  if(b.id==='seg'){const i=PASSOS.findIndex(x=>x[0]===passo);passo=PASSOS[(i+1)%3][0];scrollTo(0,0);return desenhar()}
+  const a=b.dataset.a,k=b.dataset.id,s=st();
+  const P=()=>pratosB('quentes').concat(pratosB('saladas')).find(p=>p.id===k);
+  if(a==='card'){const p=P();if(cardOn(p)){for(const v of p.vars)delete s.sel[v.nome];delete s.mx[p.id]}else s.sel[p.vars[0].nome]=true}
+  else if(a==='var'){const p=P(),v=b.dataset.v;s.sel[v]=!s.sel[v];if(!cardOn(p))delete s.mx[p.id]}
+  else if(a==='mx'){s.mx[k]=!s.mx[k]}
+  else if(a==='mais'){abertos[k]=!abertos[k]}
+  else if(a==='poe'){s.sel[b.dataset.v]=true}
+  else if(a==='sug'){sugerir(b.dataset.t,b.dataset.g)}
+  else if(a==='rec'){recAberto[k]=!recAberto[k]}
+  else if(a==='tag'){const r=s.rec[k]=s.rec[k]||{t:[],x:''};const v=b.dataset.v;r.t=r.t.includes(v)?r.t.filter(x=>x!==v):[...r.t,v]}
+  else if(a==='adi'){const v=b.dataset.v;s.adi=s.adi.includes(v)?s.adi.filter(x=>x!==v):[...s.adi,v]}
+  else if(a==='selA'){s.sel[k]=!s.sel[k]}
+  else if(a==='mxA'){s.mx['L:'+k]=!s.mx['L:'+k]}
+  else if(a==='linha'){const l=D.linhas.find(x=>x.id===k);const on=l.opcoes.some(o=>s.sel[o.nome])||s.sel['L:'+k];
+    if(on){for(const o of l.opcoes)delete s.sel[o.nome];delete s.sel['L:'+k];delete s.mx['L:'+k]}
+    else if(l.opcoes.length===1)s.sel[l.opcoes[0].nome]=true;else s.sel['L:'+k]=true}
+  else if(a==='imprimir'){const m=$('imp');m.style.display='block';m.textContent='Teste: aqui ainda não envia. Na versão final este botão manda as duas folhas (e o Adiantar) em PDF para o e-mail do restaurante, para imprimir.';return}
+  else if(a==='copiar'){const x=escolhidos(),q=x.filter(y=>y.tipo==='quentes'),sa=x.filter(y=>y.tipo==='saladas');
+    const t=[texto('CARDÁPIO DO DIA',agrupa(q,'arte')),texto('MARMITEX',agrupa(x.filter(y=>y.mx),'arte')),texto('SALADAS',agrupa(sa,'arte')),texto('COZINHA · PRATOS QUENTES',agrupa(q,'cozinha'),1),texto('COZINHA · SALADAS',agrupa(sa,'cozinha'),1),(s.adi||[]).length?'ADIANTAR\n'+s.adi.map(t=>'☐ '+t).join('\n'):''].filter(Boolean).join('\n\n———\n\n');
+    navigator.clipboard.writeText(t).then(()=>{$('cop').textContent='Copiado.'}).catch(()=>{$('cop').textContent='Não deu para copiar aqui.'});return}
+  else return;
+  desenhar()});
+document.addEventListener('input',e=>{const i=e.target;if(!i.classList.contains('rectx'))return;const s=st(),k=i.dataset.id;const r=s.rec[k]=s.rec[k]||{t:[],x:''};r.x=i.value;salvar()});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,n=f.n.value.trim();if(!n)return;
+  if(f.dataset.k==='adi'){if(!st().adi.includes(n))st().adi.push(n);return desenhar()}
+  st().novos.push({nome:n,tipo:f.dataset.t});st().sel[n]=true;desenhar()});
+
+fetch('dados.json').then(r=>r.json()).then(j=>{D=j;carregar();desenhar()}).catch(()=>{$('main').innerHTML='<p class="aviso">Não consegui carregar a lista de pratos. Feche e abra de novo.</p>'});
+}
+</script>
+</body>
+</html>
