@@ -96,9 +96,15 @@ h2{font:500 24px Oswald,sans-serif;color:var(--az);margin:22px 0 8px}
 .cbusca button{min-height:52px;border-radius:10px;border:2px solid var(--az);background:#fff;color:var(--az);font:700 15px "Nunito Sans",sans-serif;padding:0 12px}
 .cbusca button.on{background:var(--az);color:#fff}
 .clista{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px}
-.ci{background:#fff;border:2px solid #e2dcc6;border-radius:10px;display:flex;align-items:center;gap:6px;padding:4px 6px 4px 4px;min-height:56px;flex-wrap:wrap}
-.ci.on{border-color:var(--av);background:#fff3e2}.ci.tem{border-color:#9db3c9}
-.cn{flex:1;min-height:48px;border:0;background:transparent;text-align:left;font:700 17px "Nunito Sans",sans-serif;color:var(--ink);padding:4px 8px}
+.ci{background:#fff;border:2px solid #e2dcc6;border-radius:10px;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.ci.on{border-color:var(--av)}
+.cn{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;border:0;background:transparent;text-align:left;font:700 18px "Nunito Sans",sans-serif;color:var(--ink);padding:6px 12px;border-radius:8px;-webkit-touch-callout:none}
+.cx{width:30px;height:30px;flex:none;border:2.5px solid #8a7a50;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:20px;background:#fff;color:#7a4a05}
+.cnm{flex:1}.cq{font:500 28px Oswald,sans-serif;color:#3d2604;min-width:34px;text-align:right}
+.ci.on .cn{background:var(--lar)}.ci.on .cx{border-color:#7a4a05}
+.qs{display:flex;gap:6px;padding:8px;flex-wrap:wrap}
+.qk{flex:1;min-width:44px;height:52px;border-radius:10px;border:2px solid var(--av);background:#fff;color:#7a4a05;font:500 24px Oswald,sans-serif}
+.qk.on{background:var(--av);color:#fff}
 .cn small{display:block;font-weight:400;font-size:14px;color:var(--az)}
 .ci.on .cn{color:#7a4a05}
 .qb{width:44px;height:44px;border-radius:10px;border:2px solid var(--av);background:#fff;color:#7a4a05;font:700 22px "Nunito Sans",sans-serif}
@@ -128,7 +134,7 @@ const DIAS=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
 const PASSOS=[['quentes','1 · Quentes'],['saladas','2 · Saladas'],['compras','3 · Compras'],['pronto','4 · Pronto']];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=i=>document.getElementById(i);
-let D=null,ver='B',passo='quentes',S={A:null,B:null},C={it:{},extra:[]},abertos={},recAberto={},temAberto=null,temPainel=false,busca='',soComprar=false,sugTodos=false;
+let D=null,ver='B',passo='quentes',S={A:null,B:null},C={it:{},extra:[]},abertos={},recAberto={},temAberto=null,qAberto=null,temPainel=false,busca='',soComprar=false,sugTodos=false;
 const TAGS=['Cuba grande','Funda','Potinho','Já tem','Fazer pouco','Aos poucos','Ver receita','À parte'];
 const ADI=['Fazer chancliche','Cozinhar beterraba','Fazer base do strogonoff','Aumentar grão-de-bico para homus','Fazer dorê a mais'];
 function recTxt(id){const r=(st().rec||{})[id];if(!r)return '';return [...(r.t||[]),(r.x||'').trim()].filter(Boolean).join(' · ')}
@@ -261,19 +267,16 @@ function blocoTem(tipo){const tem=temLista();
 /* ---------- COMPRAS ---------- */
 const cnorm=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function itC(n){return C.it[n]||{}}
-function linhaC(n,extra,porque){const o=itC(n),q=o.q||0,on=q>0,tem=o.tem||(o.nt?'não tem':'');
-  return '<div class="ci'+(on?' on':'')+(tem&&!on?' tem':'')+'"><button class="cn" data-a="cadd" data-n="'+esc(n)+'">'+esc(n)+(porque?'<i>'+esc(porque)+'</i>':'')+(tem?'<small>'+(o.nt?'✗ NÃO TEM':'tem: '+esc(o.tem))+'</small>':'')+'</button>'+
-  (on?'<button class="qb" data-a="cmenos" data-n="'+esc(n)+'" aria-label="menos">−</button><span class="qn">'+q+'</span><button class="qb" data-a="cadd" data-n="'+esc(n)+'" aria-label="mais">+</button>':'<button class="bt" data-a="ctem" data-n="'+esc(n)+'">Tem</button>')+
-  (temAberto===n?'<div class="tembox"><input class="temx" data-n="'+esc(n)+'" placeholder="Quanto tem? Ex.: 6, ½ cx" value="'+esc(o.tem||'')+'"><button class="tag'+(o.nt?' on':'')+'" data-a="cnt" data-n="'+esc(n)+'">Não tem</button><button class="tag ok" data-a="ctem" data-n="'+esc(n)+'">Pronto</button></div>':'')+'</div>'}
+function linhaC(n){const o=itC(n),q=o.q||0,on=q>0,tem=o.nt?'✗ não tem':(o.tem?'tem '+o.tem:'');
+  return '<div class="ci'+(on?' on':'')+'"><button class="cn" data-a="ctoca" data-n="'+esc(n)+'"><span class="cx">'+(on?'✓':'')+'</span><span class="cnm">'+esc(n)+(tem?'<small>'+esc(tem)+'</small>':'')+'</span>'+(on?'<span class="cq">'+q+'</span>':'')+'</button>'+
+  (on&&qAberto===n?'<div class="qs">'+[1,2,3,4,5,6].map(k=>'<button class="qk'+(q===k?' on':'')+'" data-a="cq" data-q="'+k+'" data-n="'+esc(n)+'">'+k+'</button>').join('')+'<button class="qk" data-a="cq" data-q="+" data-n="'+esc(n)+'">+</button></div>':'')+
+  (temAberto===n?'<div class="tembox"><input class="temx" data-n="'+esc(n)+'" placeholder="Tem quanto? Ex.: 6, ½ cx" value="'+esc(o.tem||'')+'"><button class="tag'+(o.nt?' on':'')+'" data-a="cnt" data-n="'+esc(n)+'">Não tem</button><button class="tag ok" data-a="ctem" data-n="'+esc(n)+'">Pronto</button></div>':'')+'</div>'}
 function precisa(){const idx={};for(const p of D.pratos)for(const v of p.vars)idx[v.nome]=[p,v];
   const r={};for(const x of escolhidos()){const h=idx[x.nome];if(!h)continue;const f=D.ingred[h[0].id];if(!f)continue;
     for(const i of [...(f.base||[]),...((f.vars||{})[h[1].nome]||[])]){const n=i.replace(/^\*/,'');(r[n]=r[n]||[]).push(x.nome)}}
   return r}
 function telaCompras(){const nC=Object.values(C.it).filter(o=>o.q>0).length+C.extra.length;
-  let h='<p class="dica">Toque no item para pôr na compra (cada toque soma 1). Use <b>Tem</b> para anotar quanto já tem. Itens fora da lista vão no fim.</p>';
-  const pr=precisa(),ks=Object.keys(pr).filter(n=>!itC(n).q&&!itC(n).tem&&!itC(n).nt).sort((a,b)=>pr[b].length-pr[a].length);
-  if(!Object.keys(D.ingred||{}).length)h+='<div class="sugc">🧺 <b>Em breve:</b> o app vai sugerir aqui o que o cardápio de amanhã precisa.</div>';
-  else if(ks.length){const mostra=sugTodos?ks:ks.slice(0,12);h+='<div class="sugc"><h2 style="margin:0 0 6px">🧺 O cardápio de amanhã usa</h2><p class="dica">Confira se tem. Toque para pôr na compra ou em Tem.</p><div class="clista">'+mostra.map(n=>linhaC(n,0,pr[n].length+' prato'+(pr[n].length>1?'s':'')+': '+pr[n].slice(0,2).join(', ')+(pr[n].length>2?'…':''))).join('')+'</div>'+(ks.length>12?'<button class="mais" style="width:100%;margin-top:6px" data-a="csugt">'+(sugTodos?'Mostrar menos':'Ver mais '+(ks.length-12))+'</button>':'')+'</div>'}
+  let h='<p class="dica" style="font-size:18px">Toque no item para <b style="background:var(--lar);padding:0 4px">pôr na compra</b> e escolha a quantidade. Toque de novo para tirar.<br>Para anotar que <b>já tem</b>, segure o dedo no item.</p>';
   h+='<div class="cbusca"><input id="cbus" placeholder="🔎 Procurar item" value="'+esc(busca)+'"><button data-a="csó" class="'+(soComprar?'on':'')+'">Só a compra ('+nC+')</button></div>';
   for(const f of D.compras.folhas)for(const sc of f.secoes){const its=sc.itens.filter(n=>!soComprar||itC(n).q>0);if(!its.length)continue;
     h+='<div class="csec"><h2>'+esc(sc.nome)+'</h2><div class="clista">'+its.map(n=>linhaC(n).replace('<div class="ci','<div data-k="'+esc(cnorm(n))+'" class="ci')).join('')+'</div></div>'}
@@ -317,8 +320,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   else if(a==='rec'){recAberto[k]=!recAberto[k]}
   else if(a==='tag'){const r=s.rec[k]=s.rec[k]||{t:[],x:''};const v=b.dataset.v;r.t=r.t.includes(v)?r.t.filter(x=>x!==v):[...r.t,v]}
   else if(a==='adi'){const v=b.dataset.v;s.adi=s.adi.includes(v)?s.adi.filter(x=>x!==v):[...s.adi,v]}
-  else if(a==='cadd'){const n=b.dataset.n;const o=C.it[n]=C.it[n]||{};o.q=(o.q||0)+1;o.nt=false}
-  else if(a==='cmenos'){const n=b.dataset.n;const o=C.it[n]||{};o.q=Math.max(0,(o.q||0)-1)}
+  else if(a==='ctoca'){const n=b.dataset.n;if(segurou){segurou=false;return}const o=C.it[n]=C.it[n]||{};if(o.q>0){o.q=0;qAberto=null}else{o.q=1;o.nt=false;qAberto=n}temAberto=null}
+  else if(a==='cq'){const n=b.dataset.n,o=C.it[n];o.q=b.dataset.q==='+'?o.q+1:+b.dataset.q;if(b.dataset.q!=='+')qAberto=null}
   else if(a==='ctem'){const n=b.dataset.n;temAberto=temAberto===n?null:n}
   else if(a==='cnt'){const n=b.dataset.n;const o=C.it[n]=C.it[n]||{};o.nt=!o.nt;if(o.nt)o.tem=''}
   else if(a==='tempainel'){temPainel=!temPainel}
@@ -337,6 +340,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
     navigator.clipboard.writeText(t).then(()=>{$('cop').textContent='Copiado.'}).catch(()=>{$('cop').textContent='Não deu para copiar aqui.'});return}
   else return;
   desenhar()});
+let segurou=false,tSeg=null;
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-a="ctoca"]');if(!b)return;segurou=false;clearTimeout(tSeg);tSeg=setTimeout(()=>{segurou=true;temAberto=b.dataset.n;qAberto=null;desenhar();const t=document.querySelector('.temx');if(t)t.focus()},600)});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(tSeg)));
+document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-a="ctoca"]'))e.preventDefault()});
 document.addEventListener('input',e=>{const i=e.target;
   if(i.id==='cbus'){busca=i.value;filtrarC();return}
   if(i.classList.contains('temx')){const o=C.it[i.dataset.n]=C.it[i.dataset.n]||{};o.tem=i.value;if(i.value)o.nt=false;salvar();return}
